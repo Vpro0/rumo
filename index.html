@@ -103,7 +103,7 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
   padding: 5px 12px; font-size: 0.85rem; min-height: 32px;
 }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-select, input[type="text"], input[type="number"], input[type="email"], input[type="password"], textarea {
+select, input[type="text"], input[type="number"], input[type="email"], input[type="password"], input[type="date"], textarea {
   border: 1px solid var(--line); background: var(--surface); border-radius: 10px;
   padding: 9px 12px; width: 100%; min-height: 42px;
 }
@@ -170,7 +170,7 @@ textarea { resize: vertical; min-height: 84px; }
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--surface); border-top: 1px solid var(--line);
   padding: 6px max(16px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
 }
-.tabs-in { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tabs-in { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .tab { border: 0; background: transparent; border-radius: 10px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.78rem; color: var(--muted); min-height: 48px; }
 .tab svg { width: 22px; height: 22px; }
 .tab[aria-current="page"] { color: var(--accent); font-weight: 600; }
@@ -203,6 +203,24 @@ textarea { resize: vertical; min-height: 84px; }
 }
 @media (prefers-reduced-motion: no-preference) { .card, .tile, .btn { transition: border-color .15s, box-shadow .15s; } }
 @media (max-width: 380px) { .two { grid-template-columns: 1fr; } .catrow { grid-template-columns: 4.5rem 1fr 1.6rem; } }
+.card { grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px; padding: 4px 4px 4px 2px; align-items: start; }
+.card-main { background: none; border: 0; padding: 8px 4px; text-align: left; min-width: 0; display: flex; flex-direction: column; gap: 3px; font: inherit; color: inherit; }
+.head { display: flex; align-items: flex-start; gap: 8px; }
+.head .dot { margin-top: 6px; flex: none; }
+.check { width: 44px; height: 44px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; flex: none; }
+.check .box { width: 24px; height: 24px; border: 2px solid var(--muted); border-radius: 7px; background: var(--surface); display: flex; align-items: center; justify-content: center; color: var(--on-accent); }
+.check .box svg { width: 16px; height: 16px; opacity: 0; }
+.check.on .box { background: var(--accent); border-color: var(--accent); }
+.check.on .box svg { opacity: 1; }
+.icon-btn { width: 44px; height: 44px; border: 0; background: transparent; border-radius: 10px; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+.icon-btn svg { width: 20px; height: 20px; }
+.card-due { font-size: 0.83rem; color: var(--muted); }
+.card-due.late { color: var(--late); font-weight: 500; }
+.card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.arow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); min-width: 0; }
+.arow span { min-width: 0; overflow-wrap: anywhere; }
+.arow-add { display: flex; gap: 8px; align-items: center; }
+.arow-add input { flex: 1; min-width: 0; }
 .auth { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding-block: 24px; }
 .auth-box { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .brand { font-family: var(--font-display); font-weight: 700; font-size: 2.4rem; letter-spacing: -0.02em; margin: 0; }
@@ -255,7 +273,7 @@ textarea { resize: vertical; min-height: 84px; }
   var PERIOD = { daily: DAY, weekly: 7 * DAY, monthly: 30 * DAY };
   var STATUS = { ok: 'Em andamento', warn: 'Atenção', late: 'Atrasada', rest: 'Feita', done: 'Concluída' };
   var GROUPS = [['late', 'Atrasadas'], ['warn', 'Pedem atenção'], ['ok', 'Em andamento'], ['rest', 'Feitas no período'], ['done', 'Concluídas']];
-  var APP_VERSION = 'Beta 1.0';
+  var APP_VERSION = 'Beta 1.1';
   // Cole aqui os dois valores do seu projeto no Supabase (veja o GUIA.md, passo 3).
   var SUPA_URL = 'https://odonvgdqffxojrpscqlv.supabase.co';
   var SUPA_KEY = 'sb_publishable_C1nQ1t3fEXswf9EzystI9w_XX3noLh9';
@@ -263,14 +281,14 @@ textarea { resize: vertical; min-height: 84px; }
   var state = {
     tasks: new Map(),
     settings: defaults(),
-    tab: 'tasks', filter: 'all', level: 'all', cat: 'all',
-    openId: null, ready: false, slow: false
+    tab: 'today', filter: 'all', level: 'all', cat: 'all',
+    openId: null, ready: false, slow: false, area: 'all', manage: false, delArea: null
   };
   var sb = null, session = null, chain = new Map(), lastFocus = null, toastTimer = null, appStarted = null;
   var authMode = /type=recovery/.test(location.hash) ? 'recovery' : 'login';
   var fbList = null, fbDraft = '', fbKind = 'ideia', fbSending = false;
 
-  function defaults() { return { yellow: 2, red: 5, acts: {} }; }
+  function defaults() { return { yellow: 2, red: 5, acts: {}, areas: ['Treino', 'Espiritual', 'Saúde', 'Trabalho', 'Estudos'] }; }
 
   /* ---------- pequenos utilitários ---------- */
   function h(tag, props) {
@@ -313,6 +331,30 @@ textarea { resize: vertical; min-height: 84px; }
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.hidden = true; }, 3200);
   }
+
+  /* ---------- datas, prazos e menus ---------- */
+  function todayKey() { return dayKey(Date.now()); }
+  function dayDiff(key) {
+    var p = key.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]), n = new Date();
+    return Math.round((d - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / DAY);
+  }
+  function fmtKey(key) { var p = key.split('-'); return p[2] + '/' + p[1]; }
+  function dueText(t) {
+    if (!t.due || t.done) return '';
+    var n = dayDiff(t.due), lab = t.level === 'meta' ? 'Meta até ' : 'Prazo: ';
+    if (n === 0) return lab + 'hoje';
+    if (n === 1) return lab + 'amanhã (' + fmtKey(t.due) + ')';
+    if (n > 1) return lab + fmtKey(t.due) + ' · faltam ' + n + ' dias';
+    return 'Venceu há ' + (-n) + (n === -1 ? ' dia' : ' dias') + ' (' + fmtKey(t.due) + ')';
+  }
+  function planText(t) {
+    if (!t.plan || t.done) return '';
+    var n = dayDiff(t.plan);
+    if (n === 0) return 'Planejada para hoje';
+    if (n === 1) return 'Planejada para amanhã';
+    return 'Planejada para ' + fmtKey(t.plan) + (n < 0 ? ' (já passou)' : '');
+  }
+  function catOf(t) { return t.level === 'meta' ? (t.area || 'Sem menu') : (t.cat || 'Pessoal'); }
 
   /* ---------- regras do semáforo ---------- */
   function rec(t) { return t.repeat && t.repeat !== 'none'; }
@@ -401,7 +443,7 @@ textarea { resize: vertical; min-height: 84px; }
   }
   function resetState() {
     state.tasks = new Map(); state.settings = defaults(); state.ready = false; state.slow = false;
-    state.openId = null; state.tab = 'tasks'; fbList = null; fbDraft = '';
+    state.openId = null; state.tab = 'today'; state.area = 'all'; state.manage = false; state.delArea = null; fbList = null; fbDraft = '';
     if (!$('scrim').hidden) { $('scrim').hidden = true; document.documentElement.classList.remove('lock'); $('sheet').replaceChildren(); }
   }
 
@@ -516,8 +558,11 @@ textarea { resize: vertical; min-height: 84px; }
       var k = dayKey(Date.now());
       if (localStorage.getItem('rumo.notify') === k) return;
       var c = counts();
-      if (!c.late && !c.warn) return;
+      var tk = todayKey(), dueN = 0;
+      state.tasks.forEach(function (t) { if (!t.done && t.due && t.due <= tk) dueN++; });
+      if (!c.late && !c.warn && !dueN) return;
       var parts = [];
+      if (dueN) parts.push(dueN + (dueN === 1 ? ' tarefa vence hoje ou já venceu' : ' tarefas vencem hoje ou já venceram'));
       if (c.late) parts.push(c.late + (c.late === 1 ? ' tarefa atrasada' : ' tarefas atrasadas'));
       if (c.warn) parts.push(c.warn + (c.warn === 1 ? ' pedindo atenção' : ' pedindo atenção'));
       new Notification('Rumo', { body: parts.join(' e ') + '. Abra o app para ver.' });
@@ -535,21 +580,24 @@ textarea { resize: vertical; min-height: 84px; }
   /* ---------- telas ---------- */
   function render() {
     var ae = document.activeElement, aid = ae && ae.id && $('view').contains(ae) ? ae.id : null;
-    var node = state.tab === 'goals' ? viewGoals() : state.tab === 'sum' ? viewSummary() : state.tab === 'fb' ? viewFeedback() : viewTasks();
+    var node = state.tab === 'today' ? viewToday() : state.tab === 'goals' ? viewGoals() : state.tab === 'sum' ? viewSummary() : state.tab === 'fb' ? viewFeedback() : viewTasks();
     $('view').replaceChildren(node);
     renderTabs();
     $('today').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
     refreshSheet();
     if (aid) { var n = $(aid); if (n && n.focus) n.focus(); }
   }
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var PENCIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.2-1L19 8.2 15.8 5 5 15.8z"/><path d="M14 6.8l3.2 3.2"/></svg>';
   var ICONS = {
+    today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
     fb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>',
     tasks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg>',
     goals: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg>',
     sum: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>'
   };
   function renderTabs() {
-    var items = [['tasks', 'Tarefas'], ['goals', 'Metas'], ['sum', 'Resumo'], ['fb', 'Feedback']];
+    var items = [['today', 'Hoje'], ['tasks', 'Tarefas'], ['goals', 'Metas'], ['sum', 'Resumo'], ['fb', 'Feedback']];
     $('tabs').replaceChildren.apply($('tabs'), items.map(function (it) {
       var b = h('button', { class: 'tab', type: 'button', 'aria-current': state.tab === it[0] ? 'page' : null, onclick: function () { state.tab = it[0]; if (it[0] === 'fb') loadFeedback(); render(); window.scrollTo(0, 0); } });
       b.innerHTML = ICONS[it[0]];
@@ -564,24 +612,36 @@ textarea { resize: vertical; min-height: 84px; }
     var s = status(t), steps = t.steps || [];
     var doneN = steps.filter(function (x) { return x.d; }).length;
     var next = steps.filter(function (x) { return !x.d; })[0];
+    var checked = s === 'done' || s === 'rest';
     var pillCls = 'pill ' + (s === 'ok' || s === 'warn' || s === 'late' ? s : '');
-    return h('button', { class: 'card s-' + s, type: 'button', onclick: function () { openTask(t.id); } },
-      h('span', { class: 'dot' }),
-      h('span', { class: 'card-main' },
-        h('span', { class: 'card-title', text: t.title }),
-        h('span', { class: 'card-meta' },
-          h('span', { class: 'lv-' + t.level, text: LEVELS[t.level] || 'Simples' }),
-          ' · ' + (t.cat || 'Pessoal') + (rec(t) ? ' · ' + REPEAT[t.repeat].toLowerCase() : ''),
-          t.example ? h('span', { class: 'tag', text: 'exemplo' }) : null),
-        h('span', { class: 'card-age', text: ageText(t) }),
-        steps.length ? progress(doneN, steps.length) : null,
-        next && s !== 'done' ? h('span', { class: 'card-next', text: 'Próximo passo: ' + next.t }) : null),
-      h('span', { class: pillCls, text: STATUS[s] }));
+    var dt = dueText(t), pt = planText(t);
+    var overdue = !!(t.due && !t.done && dayDiff(t.due) < 0);
+    var box = h('span', { class: 'box' }); box.innerHTML = CHECK;
+    var cb = h('button', {
+      class: 'check' + (checked ? ' on' : ''), type: 'button', role: 'checkbox', 'aria-checked': checked ? 'true' : 'false',
+      'aria-label': (checked ? 'Desmarcar: ' : 'Marcar como feita: ') + t.title, onclick: function () { toggleDone(t); }
+    }, box);
+    var main = h('button', { class: 'card-main', type: 'button', onclick: function () { openTask(t.id); } },
+      h('span', { class: 'head' }, h('span', { class: 'dot' }), h('span', { class: 'card-title', text: t.title })),
+      h('span', { class: 'card-meta' },
+        h('span', { class: pillCls, text: STATUS[s] }),
+        h('span', null, h('span', { class: 'lv-' + t.level, text: LEVELS[t.level] || 'Simples' }), ' · ' + catOf(t) + (rec(t) ? ' · ' + REPEAT[t.repeat].toLowerCase() : '')),
+        t.example ? h('span', { class: 'tag', text: 'exemplo' }) : null),
+      h('span', { class: 'card-age', text: ageText(t) }),
+      dt ? h('span', { class: 'card-due' + (overdue ? ' late' : ''), text: dt }) : null,
+      pt ? h('span', { class: 'card-due', text: pt }) : null,
+      steps.length ? progress(doneN, steps.length) : null,
+      next && s !== 'done' ? h('span', { class: 'card-next', text: 'Próximo passo: ' + next.t }) : null);
+    var ed = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Editar: ' + t.title, onclick: function () { openForm(t, { direct: true }); } });
+    ed.innerHTML = PENCIL;
+    return h('div', { class: 'card s-' + s }, cb, main, ed);
   }
   function byAge(a, b) { return refTime(a) - refTime(b); }
 
   function viewTasks() {
-    var all = Array.from(state.tasks.values()), c = counts(), S = state.settings;
+    var all = Array.from(state.tasks.values()).filter(function (t) { return t.level !== 'meta'; });
+    var c = { late: 0, warn: 0, ok: 0 }, S = state.settings;
+    all.forEach(function (t) { var s = status(t); if (c[s] != null) c[s]++; });
     var root = h('div', { class: 'view' });
     var tiles = h('div', { class: 'tiles' });
     [['late', 'Atrasadas'], ['warn', 'Atenção'], ['ok', 'Em andamento']].forEach(function (p) {
@@ -594,9 +654,10 @@ textarea { resize: vertical; min-height: 84px; }
     if (c.late && state.filter === 'all') {
       root.append(h('p', { class: 'alert', text: (c.late === 1 ? '1 tarefa está' : c.late + ' tarefas estão') + ' há mais de ' + (S.red - 1) + ' dias sem você abrir. Comece pela primeira da lista.' }));
     }
+    var lv = state.level === 'meta' ? 'all' : state.level;
     var chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Nível' });
-    [['all', 'Todas']].concat(Object.keys(LEVELS).map(function (k) { return [k, LEVELS[k]]; })).forEach(function (p) {
-      chips.append(h('button', { class: 'chip', type: 'button', 'aria-pressed': state.level === p[0] ? 'true' : 'false', onclick: function () { state.level = p[0]; render(); } }, p[1]));
+    [['all', 'Todas'], ['simples', LEVELS.simples], ['importante', LEVELS.importante]].forEach(function (p) {
+      chips.append(h('button', { class: 'chip', type: 'button', 'aria-pressed': lv === p[0] ? 'true' : 'false', onclick: function () { state.level = p[0]; render(); } }, p[1]));
     });
     var sel = h('select', { id: 'flt-cat', 'aria-label': 'Categoria', onchange: function (e) { state.cat = e.target.value; render(); } },
       h('option', { value: 'all', text: 'Todas as categorias' }),
@@ -610,7 +671,7 @@ textarea { resize: vertical; min-height: 84px; }
     if (all.length === 0) {
       root.append(h('div', { class: 'empty' },
         h('h2', { text: 'Nenhuma tarefa ainda' }),
-        h('p', { text: 'Crie a primeira ou comece com alguns exemplos para ver o semáforo funcionando. Os exemplos têm a etiqueta "exemplo" e você apaga todos de uma vez no Resumo.' }),
+        h('p', { text: 'Crie a primeira ou comece com alguns exemplos para ver o semáforo funcionando. Os exemplos têm a etiqueta "exemplo" e você apaga todos de uma vez no Resumo. As metas ficam na aba Metas.' }),
         h('div', { class: 'row' },
           h('button', { class: 'btn primary', type: 'button', onclick: function () { openForm(null); } }, 'Criar primeira tarefa'),
           h('button', { class: 'btn', type: 'button', onclick: seedExamples }, 'Começar com exemplos'))));
@@ -619,7 +680,7 @@ textarea { resize: vertical; min-height: 84px; }
     var list = all.filter(function (t) {
       var s = status(t);
       if (state.filter !== 'all' && s !== state.filter) return false;
-      if (state.level !== 'all' && t.level !== state.level) return false;
+      if (lv !== 'all' && t.level !== lv) return false;
       if (state.cat !== 'all' && t.cat !== state.cat) return false;
       return true;
     });
@@ -640,21 +701,114 @@ textarea { resize: vertical; min-height: 84px; }
     return root;
   }
 
-  function viewGoals() {
-    var root = h('div', { class: 'view' });
-    root.append(h('p', { class: 'lead', text: 'Metas de meses. Quebre cada uma em passos pequenos e marque conforme avança.' }));
-    var goals = Array.from(state.tasks.values()).filter(function (t) { return t.level === 'meta'; });
-    if (!goals.length) {
-      root.append(h('div', { class: 'empty' }, h('h2', { text: 'Sem metas ainda' }),
-        h('p', { text: 'Exemplos: aprender inglês, juntar uma reserva, terminar um curso.' }),
-        h('button', { class: 'btn primary', type: 'button', onclick: function () { openForm(null, 'meta'); } }, 'Criar uma meta')));
+  function viewToday() {
+    var root = h('div', { class: 'view' }), tk = todayKey();
+    var all = Array.from(state.tasks.values());
+    if (!state.ready && all.length === 0) {
+      root.append(h('div', { class: 'empty' }, h('p', { text: state.slow ? 'Está demorando para carregar. Se continuar assim, confira sua conexão.' : 'Carregando suas tarefas…' })));
       return root;
     }
-    var active = goals.filter(function (t) { return !t.done; }).sort(byAge);
-    var finished = goals.filter(function (t) { return t.done; });
-    root.append(h('section', { class: 'group' }, active.map(card)));
-    if (finished.length) root.append(h('section', { class: 'group' }, h('h2', { text: 'Metas concluídas' }), finished.map(card)));
-    root.append(h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: function () { openForm(null, 'meta'); } }, '+ Nova meta')));
+    var G = { late: [], due: [], plan: [], routine: [], done: [] };
+    all.forEach(function (t) {
+      var doneToday = (t.done && t.doneAt && dayKey(t.doneAt) === tk) || (rec(t) && t.lastDone && dayKey(t.lastDone) === tk);
+      if (doneToday) { G.done.push(t); return; }
+      if (t.done || resting(t)) return;
+      if ((t.due && t.due < tk) || (t.plan && t.plan < tk)) G.late.push(t);
+      else if (t.due === tk) G.due.push(t);
+      else if (t.plan === tk) G.plan.push(t);
+      else if (rec(t) && t.repeat === 'daily') G.routine.push(t);
+    });
+    function byDate(a, b) { return (a.due || a.plan || '9999') < (b.due || b.plan || '9999') ? -1 : 1; }
+    G.late.sort(byDate);
+    var pending = G.late.length + G.due.length + G.plan.length + G.routine.length, doneN = G.done.length, total = pending + doneN;
+    var head = h('section', { class: 'panel' },
+      h('h2', { text: total ? doneN + ' de ' + total + ' feitas hoje' : 'Hoje' }));
+    if (total) head.append(progress(doneN, total));
+    head.append(h('p', { class: 'hint', text: 'Aparecem aqui as tarefas com prazo ou planejadas para hoje, as atrasadas e as de rotina diária. Em Editar você define a data.' }));
+    root.append(head);
+    if (!total) {
+      root.append(h('div', { class: 'empty' }, h('h2', { text: 'Nada marcado para hoje' }),
+        h('p', { text: 'Crie uma tarefa para hoje, ou abra uma tarefa em Editar e escolha "Planejada para" ou "Prazo final".' }),
+        h('button', { class: 'btn primary', type: 'button', onclick: function () { openForm(null, { plan: tk }); } }, 'Nova tarefa para hoje')));
+      return root;
+    }
+    [['late', 'Atrasadas ou adiadas'], ['due', 'Vencem hoje'], ['plan', 'Planejadas para hoje'], ['routine', 'Rotina de hoje'], ['done', 'Feitas hoje']].forEach(function (g) {
+      var items = G[g[0]]; if (!items.length) return;
+      root.append(h('section', { class: 'group' }, h('h2', null, g[1], h('span', { class: 'c', text: String(items.length) })), items.map(card)));
+    });
+    return root;
+  }
+
+  function addArea(raw) {
+    var name = String(raw || '').trim().slice(0, 24), S = state.settings, areas = (S.areas || []).slice();
+    if (!name) { toast('Escreva o nome do menu.'); return; }
+    if (areas.some(function (a) { return a.toLowerCase() === name.toLowerCase(); })) { toast('Esse menu já existe.'); return; }
+    areas.push(name); S.areas = areas; persistSettings(); render();
+  }
+  function deleteArea(name) {
+    var S = state.settings;
+    S.areas = (S.areas || []).filter(function (a) { return a !== name; });
+    state.tasks.forEach(function (t) { if (t.level === 'meta' && t.area === name) { t.area = ''; persistTask(t); } });
+    state.delArea = null; if (state.area === name) state.area = 'all';
+    persistSettings(); render(); toast('Menu apagado. As metas dele ficaram em "Sem menu".');
+  }
+  function viewGoals() {
+    var S = state.settings, areas = S.areas || [], root = h('div', { class: 'view' });
+    var goals = Array.from(state.tasks.values()).filter(function (t) { return t.level === 'meta'; });
+    if (state.area !== 'all' && state.area !== '' && areas.indexOf(state.area) < 0) state.area = 'all';
+    var orphan = goals.some(function (g) { return !g.area || areas.indexOf(g.area) < 0; });
+    function areaOf(g) { return g.area && areas.indexOf(g.area) >= 0 ? g.area : ''; }
+    root.append(h('p', { class: 'lead', text: 'Metas de meses, organizadas nos seus menus. Dê uma data para concluir e quebre em passos.' }));
+
+    var chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Menus' });
+    function chip(val, label) {
+      var n = goals.filter(function (g) { return !g.done && (val === 'all' || areaOf(g) === val); }).length;
+      chips.append(h('button', { class: 'chip', type: 'button', 'aria-pressed': state.area === val ? 'true' : 'false', onclick: function () { state.area = val; render(); } }, label + ' (' + n + ')'));
+    }
+    chip('all', 'Todas');
+    areas.forEach(function (a) { chip(a, a); });
+    if (orphan) chip('', 'Sem menu');
+    root.append(h('div', { class: 'filters' }, chips,
+      h('button', { class: 'btn small', type: 'button', onclick: function () { state.manage = !state.manage; state.delArea = null; render(); } }, state.manage ? 'Fechar menus' : 'Editar menus')));
+
+    if (state.manage) {
+      var mp = h('section', { class: 'panel' }, h('h2', { text: 'Seus menus' }),
+        h('p', { class: 'hint', text: 'Crie os menus que fizerem sentido para você, como Treino ou Trabalho. Ao apagar um menu, as metas dele ficam em "Sem menu".' }));
+      areas.forEach(function (a) {
+        var n = goals.filter(function (g) { return g.area === a; }).length, armed = state.delArea === a;
+        mp.append(h('div', { class: 'arow' }, h('span', { text: a + ' · ' + n + (n === 1 ? ' meta' : ' metas') }),
+          h('button', { class: 'btn small' + (armed ? ' danger' : ''), type: 'button', 'aria-label': (armed ? 'Confirmar apagar ' : 'Apagar ') + a, onclick: function () { if (!armed) { state.delArea = a; render(); return; } deleteArea(a); } }, armed ? 'Confirmar' : 'Apagar')));
+      });
+      if (!areas.length) mp.append(h('p', { class: 'hint', text: 'Você ainda não tem menus. Crie o primeiro abaixo.' }));
+      var inp = h('input', { id: 'area-new', type: 'text', maxlength: '24', placeholder: 'Novo menu (ex.: Finanças)', autocomplete: 'off', 'aria-label': 'Nome do novo menu' });
+      var addF = h('form', { class: 'arow-add', novalidate: true }, inp, h('button', { class: 'btn primary', type: 'submit' }, 'Adicionar'));
+      addF.addEventListener('submit', function (ev) { ev.preventDefault(); addArea(inp.value); });
+      mp.append(addF);
+      root.append(mp);
+    }
+
+    var preArea = state.area === 'all' ? '' : state.area;
+    if (!goals.length) {
+      root.append(h('div', { class: 'empty' }, h('h2', { text: 'Sem metas ainda' }),
+        h('p', { text: 'Exemplos: aprender inglês, juntar uma reserva, terminar um curso. Cada meta pode ter uma data para concluir.' }),
+        h('button', { class: 'btn primary', type: 'button', onclick: function () { openForm(null, { level: 'meta', area: preArea }); } }, 'Criar uma meta')));
+      return root;
+    }
+    var shown = goals.filter(function (g) { return state.area === 'all' || areaOf(g) === state.area; });
+    var open = shown.filter(function (g) { return !g.done; }), fin = shown.filter(function (g) { return g.done; });
+    open.sort(function (a, b) { var da = a.due || '9999', db = b.due || '9999'; return da < db ? -1 : da > db ? 1 : byAge(a, b); });
+    if (!open.length && !fin.length) {
+      root.append(h('div', { class: 'empty' }, h('p', { text: 'Nenhuma meta neste menu ainda.' })));
+    } else if (state.area === 'all') {
+      areas.concat(['']).forEach(function (a) {
+        var items = open.filter(function (g) { return areaOf(g) === a; });
+        if (items.length) root.append(h('section', { class: 'group' }, h('h2', null, a || 'Sem menu', h('span', { class: 'c', text: String(items.length) })), items.map(card)));
+      });
+    } else if (open.length) {
+      root.append(h('section', { class: 'group' }, open.map(card)));
+    }
+    if (fin.length) root.append(h('section', { class: 'group' }, h('h2', { text: 'Metas concluídas' }), fin.map(card)));
+    root.append(h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: function () { openForm(null, { level: 'meta', area: preArea }); } }, '+ Nova meta')));
     return root;
   }
 
@@ -691,7 +845,7 @@ textarea { resize: vertical; min-height: 84px; }
     var byCat = {};
     state.tasks.forEach(function (t) {
       var s = status(t); if (s !== 'late' && s !== 'warn' && s !== 'ok') return;
-      var k = t.cat || 'Pessoal'; byCat[k] = byCat[k] || { late: 0, warn: 0, ok: 0, n: 0 };
+      var k = catOf(t); byCat[k] = byCat[k] || { late: 0, warn: 0, ok: 0, n: 0 };
       byCat[k][s]++; byCat[k].n++;
     });
     var cats = Object.keys(byCat);
@@ -796,12 +950,12 @@ textarea { resize: vertical; min-height: 84px; }
   function seedExamples() {
     var n = Date.now();
     [
-      mk('Aprender a programar e criar meu primeiro app', 'meta', 'Estudos', { lastSeen: n, note: 'Este app é o ponto de partida: eu mesmo vou ajustar as regras dele.', steps: [{ t: 'Usar o Rumo por uma semana e anotar o que falta', d: false }, { t: 'Aprender o básico de HTML', d: false }, { t: 'Aprender o básico de JavaScript', d: false }, { t: 'Mudar uma cor do semáforo no código', d: false }] }),
+      mk('Aprender a programar e criar meu primeiro app', 'meta', 'Estudos', { lastSeen: n, area: 'Estudos', due: dayKey(n + 120 * DAY), note: 'Este app é o ponto de partida: eu mesmo vou ajustar as regras dele.', steps: [{ t: 'Usar o Rumo por uma semana e anotar o que falta', d: false }, { t: 'Aprender o básico de HTML', d: false }, { t: 'Aprender o básico de JavaScript', d: false }, { t: 'Mudar uma cor do semáforo no código', d: false }] }),
       mk('Estudar 30 minutos de inglês', 'importante', 'Estudos', { lastSeen: n - 6 * DAY, repeat: 'daily' }),
-      mk('Pagar a conta de internet', 'importante', 'Dinheiro', { lastSeen: n - 3 * DAY }),
+      mk('Pagar a conta de internet', 'importante', 'Dinheiro', { lastSeen: n - 3 * DAY, due: dayKey(n) }),
       mk('Marcar consulta de rotina', 'simples', 'Saúde', { lastSeen: n - 5 * DAY }),
       mk('Lavar a louça', 'simples', 'Casa', { lastSeen: n - 3600e3 }),
-      mk('Montar uma reserva de emergência', 'meta', 'Dinheiro', { lastSeen: n - 2 * DAY, steps: [{ t: 'Definir o valor da reserva', d: true }, { t: 'Separar um valor fixo todo mês', d: false }, { t: 'Chegar na metade do valor', d: false }] })
+      mk('Montar uma reserva de emergência', 'meta', 'Dinheiro', { lastSeen: n - 2 * DAY, due: dayKey(n + 200 * DAY), steps: [{ t: 'Definir o valor da reserva', d: true }, { t: 'Separar um valor fixo todo mês', d: false }, { t: 'Chegar na metade do valor', d: false }] })
     ].forEach(put);
     render();
   }
@@ -844,13 +998,18 @@ textarea { resize: vertical; min-height: 84px; }
     if (on) bump(1);
     persistTask(t); renderDetail(t); render();
   }
-  function complete(t) {
-    var n = Date.now();
-    if (rec(t)) { t.lastDone = n; t.lastSeen = n; t.count = (t.count || 0) + 1; (t.steps || []).forEach(function (s) { s.d = false; }); }
-    else { t.done = true; t.doneAt = n; t.lastSeen = n; }
-    bump(1); persistTask(t); closeSheet(); render();
-    toast(rec(t) ? 'Feita. Ela volta quando chegar a hora.' : 'Concluída. Boa!');
+  function markDone(t) {
+    var n = Date.now(), s = status(t);
+    if (rec(t)) {
+      if (s === 'rest') { t.lastDone = null; t.count = Math.max(0, (t.count || 1) - 1); return 'Desmarcada.'; }
+      t.lastDone = n; t.lastSeen = n; t.count = (t.count || 0) + 1; (t.steps || []).forEach(function (x) { x.d = false; });
+      bump(1); return 'Feita. Ela volta quando chegar a hora.';
+    }
+    if (t.done) { t.done = false; t.doneAt = null; t.lastSeen = n; return 'Reaberta.'; }
+    t.done = true; t.doneAt = n; t.lastSeen = n; bump(1); return 'Concluída. Boa!';
   }
+  function toggleDone(t) { var m = markDone(t); persistTask(t); render(); toast(m); }
+  function complete(t) { var m = markDone(t); persistTask(t); closeSheet(); render(); toast(m); }
   function renderDetail(t) {
     var s = status(t), steps = t.steps || [];
     var pillCls = 'pill ' + (s === 'ok' || s === 'warn' || s === 'late' ? s : '');
@@ -860,8 +1019,10 @@ textarea { resize: vertical; min-height: 84px; }
       h('div', { class: 'sheet-head' }, h('h2', { text: t.title }), h('button', { class: 'x', type: 'button', 'aria-label': 'Fechar', onclick: closeSheet }, '×')),
       h('div', { class: 'row', style: 'justify-content:flex-start;align-items:center' },
         h('span', { class: pillCls, text: STATUS[s] }),
-        h('span', { class: 'hint', text: ageText(t) + ' · ' + (LEVELS[t.level] || 'Simples') + ' · ' + (t.cat || 'Pessoal') + (rec(t) ? ' · ' + REPEAT[t.repeat].toLowerCase() : '') }))
+        h('span', { class: 'hint', text: ageText(t) + ' · ' + (LEVELS[t.level] || 'Simples') + ' · ' + catOf(t) + (rec(t) ? ' · ' + REPEAT[t.repeat].toLowerCase() : '') }))
     ];
+    var dl = [dueText(t), planText(t)].filter(Boolean);
+    if (dl.length) body.push(h('p', { class: 'hint', text: dl.join(' · ') }));
     if (steps.length) {
       body.push(h('div', { class: 'field' }, h('span', { class: 'lab', text: 'Passos' }), progress(steps.filter(function (x) { return x.d; }).length, steps.length),
         h('div', { class: 'steps' }, steps.map(function (st, i) {
@@ -887,56 +1048,82 @@ textarea { resize: vertical; min-height: 84px; }
     sheet.replaceChildren.apply(sheet, body);
   }
 
-  function openForm(t, preset) {
-    var edit = !!t;
-    var d = t || { level: preset || 'simples', cat: 'Estudos', repeat: 'none', title: '', note: '', steps: [] };
+  function openForm(t, o) {
+    o = o || {};
+    var edit = !!t, areas = state.settings.areas || [];
+    var d = t || { level: o.level || 'simples', cat: 'Estudos', repeat: 'none', title: '', note: '', steps: [], area: o.area || '', plan: o.plan || '', due: '' };
     var err = h('p', { class: 'err', id: 'f-err', hidden: true });
-    var stepsWrap, seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Nível' });
+    var stepsWrap, hint, seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Nível' });
+    var catField, areaField, repField, planField, dueLab;
+    function applyLevel(k) {
+      stepsWrap.hidden = k === 'simples'; hint.textContent = LEVEL_HINT[k];
+      catField.hidden = k === 'meta'; areaField.hidden = k !== 'meta'; repField.hidden = k === 'meta'; planField.hidden = k === 'meta';
+      dueLab.textContent = k === 'meta' ? 'Concluir até' : 'Prazo final';
+    }
     Object.keys(LEVELS).forEach(function (k) {
-      seg.append(h('input', { type: 'radio', name: 'level', id: 'lv-' + k, value: k, class: 'seg-in', checked: d.level === k,
-        onchange: function () { stepsWrap.hidden = k === 'simples'; hint.textContent = LEVEL_HINT[k]; } }),
+      seg.append(h('input', { type: 'radio', name: 'level', id: 'lv-' + k, value: k, class: 'seg-in', checked: d.level === k, onchange: function () { applyLevel(k); } }),
         h('label', { for: 'lv-' + k, text: LEVELS[k] }));
     });
-    var hint = h('p', { class: 'hint', text: LEVEL_HINT[d.level] });
-    stepsWrap = h('div', { class: 'field', hidden: d.level === 'simples' },
+    hint = h('p', { class: 'hint', text: LEVEL_HINT[d.level] });
+    stepsWrap = h('div', { class: 'field' },
       h('label', { class: 'lab', for: 'f-steps', text: 'Passos (um por linha)' }),
       h('textarea', { id: 'f-steps', placeholder: 'Ex.: Definir o valor\nSeparar todo mês' }, (d.steps || []).map(function (x) { return x.t; }).join('\n')));
+    catField = h('div', { class: 'field' }, h('label', { class: 'lab', for: 'f-cat', text: 'Categoria' }),
+      h('select', { id: 'f-cat' }, CATS.map(function (k) { return h('option', { value: k, text: k, selected: (d.cat || 'Estudos') === k }); })));
+    areaField = h('div', { class: 'field' }, h('label', { class: 'lab', for: 'f-area', text: 'Menu da meta' }),
+      h('select', { id: 'f-area' }, h('option', { value: '', text: 'Sem menu' }),
+        areas.map(function (k) { return h('option', { value: k, text: k, selected: d.area === k }); })),
+      areas.length ? null : h('p', { class: 'hint', text: 'Crie menus na aba Metas, em Editar menus.' }));
+    repField = h('div', { class: 'field' }, h('label', { class: 'lab', for: 'f-rep', text: 'Repetição' }),
+      h('select', { id: 'f-rep' }, Object.keys(REPEAT).map(function (k) { return h('option', { value: k, text: REPEAT[k], selected: (d.repeat || 'none') === k }); })));
+    planField = h('div', { class: 'field' }, h('label', { class: 'lab', for: 'f-plan', text: 'Planejada para' }),
+      h('input', { id: 'f-plan', type: 'date', value: d.plan || '' }));
+    dueLab = h('label', { class: 'lab', for: 'f-due', text: 'Prazo final' });
+    var dueField = h('div', { class: 'field' }, dueLab, h('input', { id: 'f-due', type: 'date', value: d.due || '' }));
     var form = h('form', { class: 'sheet', style: 'padding:0;max-height:none;overflow:visible;border-radius:0;gap:14px', novalidate: true },
       h('div', { class: 'sheet-head' }, h('h2', { text: edit ? 'Editar tarefa' : 'Nova tarefa' }), h('button', { class: 'x', type: 'button', 'aria-label': 'Fechar', onclick: closeSheet }, '×')),
       h('div', { class: 'field' }, h('label', { class: 'lab', for: 'f-title', text: 'O que precisa ser feito?' }),
         h('input', { id: 'f-title', type: 'text', maxlength: '120', value: d.title, autocomplete: 'off' }), err),
       h('div', { class: 'field' }, h('span', { class: 'lab', text: 'Nível' }), seg, hint),
-      h('div', { class: 'two' },
-        h('div', { class: 'field' }, h('label', { class: 'lab', for: 'f-cat', text: 'Categoria' }),
-          h('select', { id: 'f-cat' }, CATS.map(function (k) { return h('option', { value: k, text: k, selected: (d.cat || 'Estudos') === k }); }))),
-        h('div', { class: 'field' }, h('label', { class: 'lab', for: 'f-rep', text: 'Repetição' }),
-          h('select', { id: 'f-rep' }, Object.keys(REPEAT).map(function (k) { return h('option', { value: k, text: REPEAT[k], selected: (d.repeat || 'none') === k }); })))),
+      h('div', { class: 'two' }, catField, areaField, repField),
+      h('div', { class: 'two' }, planField, dueField),
+      h('p', { class: 'hint', text: 'Tarefas com prazo ou planejadas para hoje aparecem na aba Hoje.' }),
       stepsWrap,
       h('div', { class: 'field' }, h('label', { class: 'lab', for: 'f-note', text: 'Anotações (opcional)' }), h('textarea', { id: 'f-note' }, d.note || '')),
       h('div', { class: 'actions' },
         h('button', { class: 'btn primary', type: 'submit' }, 'Salvar'),
-        h('button', { class: 'btn', type: 'button', onclick: function () { if (edit && state.tasks.get(t.id)) { renderDetail(state.tasks.get(t.id)); } else closeSheet(); } }, 'Cancelar')));
+        h('button', { class: 'btn', type: 'button', onclick: function () { if (edit && !o.direct && state.tasks.get(t.id)) { renderDetail(state.tasks.get(t.id)); } else closeSheet(); } }, 'Cancelar')));
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var title = $('f-title').value.trim();
       if (!title) { err.textContent = 'Escreva o que precisa ser feito.'; err.hidden = false; $('f-title').focus(); return; }
       var level = form.querySelector('input[name="level"]:checked').value, n = Date.now();
+      var plan = level === 'meta' ? '' : $('f-plan').value, due = $('f-due').value;
+      if (plan && due && plan > due) { err.textContent = 'A data planejada não pode ser depois do prazo.'; err.hidden = false; $('f-plan').focus(); return; }
       var old = {}; (d.steps || []).forEach(function (x) { old[x.t] = x.d; });
       var steps = level === 'simples' ? [] : $('f-steps').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { return { t: x, d: !!old[x] }; });
       var obj = edit ? t : { id: newId(), createdAt: n, done: false };
-      obj.title = title; obj.level = level; obj.cat = $('f-cat').value; obj.repeat = $('f-rep').value; obj.note = $('f-note').value; obj.steps = steps; obj.lastSeen = n;
+      obj.title = title; obj.level = level; obj.note = $('f-note').value; obj.steps = steps; obj.lastSeen = n;
+      obj.plan = plan || null; obj.due = due || null;
+      if (level === 'meta') { obj.area = $('f-area').value; obj.repeat = 'none'; obj.cat = obj.cat || 'Pessoal'; }
+      else { obj.cat = $('f-cat').value; obj.repeat = $('f-rep').value; obj.area = ''; }
       put(obj);
-      if (edit) { renderDetail(obj); render(); } else { closeSheet(); render(); toast('Tarefa criada.'); }
+      if (edit && !o.direct) { renderDetail(obj); render(); } else { closeSheet(); render(); toast(edit ? 'Salvo.' : 'Tarefa criada.'); }
     });
     state.openId = edit ? t.id : null;
     if ($('scrim').hidden) showSheet();
     $('sheet').setAttribute('aria-label', edit ? 'Editar tarefa' : 'Nova tarefa');
     $('sheet').replaceChildren(form);
+    applyLevel(d.level);
     $('f-title').focus();
   }
 
   /* ---------- eventos gerais ---------- */
-  $('btnNew').addEventListener('click', function () { openForm(null, state.tab === 'goals' ? 'meta' : undefined); });
+  $('btnNew').addEventListener('click', function () {
+    if (state.tab === 'goals') openForm(null, { level: 'meta', area: state.area === 'all' ? '' : state.area });
+    else if (state.tab === 'today') openForm(null, { plan: todayKey() });
+    else openForm(null);
+  });
   $('scrim').addEventListener('click', function (e) { if (e.target === $('scrim')) closeSheet(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('scrim').hidden) closeSheet(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { render(); checkAlerts(); } });
