@@ -273,7 +273,7 @@ textarea { resize: vertical; min-height: 84px; }
   var PERIOD = { daily: DAY, weekly: 7 * DAY, monthly: 30 * DAY };
   var STATUS = { ok: 'Em andamento', warn: 'Atenção', late: 'Atrasada', rest: 'Feita', done: 'Concluída' };
   var GROUPS = [['late', 'Atrasadas'], ['warn', 'Pedem atenção'], ['ok', 'Em andamento'], ['rest', 'Feitas no período'], ['done', 'Concluídas']];
-  var APP_VERSION = 'Beta 1.1';
+  var APP_VERSION = 'Beta 1.1.1';
   // Cole aqui os dois valores do seu projeto no Supabase (veja o GUIA.md, passo 3).
   var SUPA_URL = 'https://odonvgdqffxojrpscqlv.supabase.co';
   var SUPA_KEY = 'sb_publishable_C1nQ1t3fEXswf9EzystI9w_XX3noLh9';
@@ -399,7 +399,7 @@ textarea { resize: vertical; min-height: 84px; }
     chain.set(key, next);
     return next;
   }
-  function onWriteError() { toast('Não consegui salvar agora. Confira a internet e tente de novo.'); }
+  function onWriteError(err) { console.error('Rumo: erro ao salvar', err); toast('Não consegui salvar agora' + (err && err.code ? ' (' + err.code + ')' : '') + '. Confira a internet e tente de novo.'); }
   function persistTask(t) {
     if (!sb || !session) return;
     enqueue('t:' + t.id, function () {
@@ -491,6 +491,8 @@ textarea { resize: vertical; min-height: 84px; }
     if (needPass) f.append(h('div', { class: 'field' }, h('label', { class: 'lab', for: 'a-pass', text: isRec ? 'Nova senha' : 'Senha' }),
       h('input', { id: 'a-pass', type: 'password', autocomplete: authMode === 'login' ? 'current-password' : 'new-password' }),
       authMode !== 'login' ? h('p', { class: 'hint', text: 'Pelo menos 6 caracteres.' }) : null));
+    if (authMode === 'signup' || isRec) f.append(h('div', { class: 'field' }, h('label', { class: 'lab', for: 'a-pass2', text: 'Repita a senha' }),
+      h('input', { id: 'a-pass2', type: 'password', autocomplete: 'new-password' })));
     var btn = h('button', { class: 'btn primary', type: 'submit', id: 'a-go' }, titles[authMode]);
     f.append(msg, ok, btn);
     f.addEventListener('submit', function (ev) { ev.preventDefault(); submitAuth(btn, msg, ok); });
@@ -509,6 +511,7 @@ textarea { resize: vertical; min-height: 84px; }
     var email = $('a-email') ? $('a-email').value.trim() : '', pass = $('a-pass') ? $('a-pass').value : '';
     if (authMode !== 'recovery' && !/^\S+@\S+\.\S+$/.test(email)) { msg.textContent = 'Digite um e-mail válido.'; msg.hidden = false; $('a-email').focus(); return; }
     if (authMode !== 'reset' && pass.length < 6) { msg.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; msg.hidden = false; $('a-pass').focus(); return; }
+    if ($('a-pass2') && $('a-pass2').value !== pass) { msg.textContent = 'As duas senhas não são iguais.'; msg.hidden = false; $('a-pass2').focus(); return; }
     btn.disabled = true;
     var back = location.origin + location.pathname, r;
     try {
@@ -902,7 +905,7 @@ textarea { resize: vertical; min-height: 84px; }
     fbSending = true; render();
     var r = await sb.from('feedback').insert({ user_id: session.user.id, email: session.user.email, kind: fbKind, message: msg, app_version: APP_VERSION });
     fbSending = false;
-    if (r.error) { toast('Não consegui enviar. Tente de novo.'); render(); return; }
+    if (r.error) { console.error('Rumo: erro no feedback', r.error); toast('Não consegui enviar' + (r.error.code ? ' (código ' + r.error.code + ')' : '') + '. Tente de novo.'); render(); return; }
     fbDraft = ''; toast('Obrigado! Seu feedback foi enviado.'); loadFeedback(); render();
   }
   function viewFeedback() {
