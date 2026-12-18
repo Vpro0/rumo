@@ -181,6 +181,31 @@ textarea { resize: vertical; min-height: 84px; }
 .ms { font-size: 0.78rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ms.now { color: var(--accent); font-weight: 600; }
 .mbar { margin-left: calc(var(--d) * 14px + 32px); display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 8px; }
+.ladder, .lkids { display: flex; flex-direction: column; gap: 6px; }
+.lkids { margin: 6px 0 0 16px; padding-left: 10px; border-left: 2px solid var(--line); }
+.lrow { display: flex; align-items: center; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 2px 4px 2px 2px; min-width: 0; }
+.lrow.now { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.lrow.done .lt { text-decoration: line-through; color: var(--muted); }
+.lmain { flex: 1; min-width: 0; background: none; border: 0; padding: 8px 4px; text-align: left; font: inherit; color: inherit; display: flex; flex-direction: column; gap: 2px; }
+.lt { font-weight: 500; overflow-wrap: anywhere; }
+.lrow.now .lt { font-weight: 600; }
+.ls { font-size: 0.8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lnow { align-self: flex-start; font-size: 0.72rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
+.lhandle { flex: none; width: 40px; height: 44px; border: 0; background: none; color: var(--muted); touch-action: none; cursor: grab; display: flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; }
+.lhandle svg { width: 20px; height: 20px; }
+.lnode.dragging { position: relative; z-index: 5; opacity: 0.93; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25)); }
+.lnode.drop-before { box-shadow: 0 -4px 0 0 var(--accent); }
+.lnode.drop-after { box-shadow: 0 4px 0 0 var(--accent); }
+.gnote { margin: 0; white-space: pre-wrap; color: var(--muted); overflow-wrap: anywhere; }
+.srows { display: flex; flex-direction: column; gap: 8px; }
+.srow { display: flex; align-items: flex-start; gap: 4px; border: 1px solid var(--line); border-radius: 12px; padding: 6px; background: var(--surface); }
+.srow .lhandle { height: 40px; }
+.sfields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.sfields textarea { min-height: 56px; }
+.exitdlg { position: fixed; inset: 0; z-index: 40; background: rgba(8, 14, 19, 0.55); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.exitdlg > div { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 20px; max-width: 340px; width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.exitdlg h2 { font-size: 1.2rem; }
+.exitdlg p { margin: 0; color: var(--muted); }
 .season { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--line); background: linear-gradient(135deg, var(--s1), var(--s2)), var(--surface); }
 .season svg { flex: none; width: 56px; height: 56px; }
 .season .st { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; line-height: 1.2; }
@@ -440,7 +465,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
   var PERIOD = { daily: DAY, weekly: 7 * DAY, monthly: 30 * DAY };
   var STATUS = { ok: 'Em andamento', warn: 'Atenção', late: 'Atrasada', rest: 'Feita', done: 'Concluída' };
   var GROUPS = [['late', 'Atrasadas'], ['warn', 'Pedem atenção'], ['ok', 'Em andamento'], ['rest', 'Feitas no período'], ['done', 'Concluídas']];
-  var APP_VERSION = 'Beta 1.6';
+  var APP_VERSION = 'Beta 1.7';
   // Cole aqui os dois valores do seu projeto no Supabase (veja o GUIA.md, passo 3).
   var SUPA_URL = 'https://odonvgdqffxojrpscqlv.supabase.co';
   var SUPA_KEY = 'sb_publishable_C1nQ1t3fEXswf9EzystI9w_XX3noLh9';
@@ -930,7 +955,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     renderTabs();
     $('today').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
     $('btnNew').hidden = state.tab === 'more';
-    $('btnNew').textContent = state.tab === 'ideas' ? '+ Nova nota' : state.tab === 'goals' ? (state.mapId ? '+ Degraus' : '+ Nova meta') : '+ Nova tarefa';
+    $('btnNew').textContent = state.tab === 'ideas' ? '+ Nova nota' : state.tab === 'goals' ? (state.mapId ? '+ Degrau' : '+ Nova meta') : '+ Nova tarefa';
     refreshSheet();
     if (aid) { var n = $(aid); if (n && n.focus) n.focus(); }
   }
@@ -949,7 +974,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
   function renderTabs() {
     var items = [['today', 'Hoje'], ['tasks', 'Tarefas'], ['goals', 'Metas'], ['ideas', 'Notas'], ['more', 'Mais']];
     $('tabs').replaceChildren.apply($('tabs'), items.map(function (it) {
-      var b = h('button', { class: 'tab', type: 'button', 'aria-current': state.tab === it[0] ? 'page' : null, onclick: function () { state.tab = it[0]; if (it[0] === 'more') state.sub = null; render(); window.scrollTo(0, 0); } });
+      var b = h('button', { class: 'tab', type: 'button', 'aria-current': state.tab === it[0] ? 'page' : null, onclick: function () { state.tab = it[0]; if (it[0] === 'more') state.sub = null; if (it[0] === 'goals') { state.mapId = null; state.mapSel = null; } render(); window.scrollTo(0, 0); } });
       b.innerHTML = ICONS[it[0]];
       b.append(it[1]);
       return b;
@@ -1051,6 +1076,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
   }
   function byAge(a, b) { return refTime(a) - refTime(b); }
 
+  function isPP(t) { var tk = todayKey(); return !t.done && (t.pp || 0) > 0 && !!((t.plan && t.plan >= tk) || (t.snooze && t.snooze > tk)); }
   function viewTasks() {
     var all = Array.from(state.tasks.values()).filter(function (t) { return t.level !== 'meta' && status(t) !== 'wait'; });
     var c = { late: 0, warn: 0, ok: 0 }, S = state.settings;
@@ -1067,9 +1093,10 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     if (c.late && state.filter === 'all') {
       root.append(h('p', { class: 'alert', text: (c.late === 1 ? '1 tarefa está' : c.late + ' tarefas estão') + ' há mais de ' + (S.red - 1) + ' dias sem você abrir. Comece pela primeira da lista.' }));
     }
-    var lv = 'all', nFilt = state.cat !== 'all' ? 1 : 0;
+    var lv = 'all', nFilt = (state.cat !== 'all' ? 1 : 0) + (state.onlyPP ? 1 : 0), nPP = all.filter(isPP).length;
     root.append(h('div', { class: 'filters' }, h('select', { id: 'flt-cat', 'aria-label': 'Categoria', onchange: function (e) { state.cat = e.target.value; render(); } },
-      h('option', { value: 'all', text: 'Todas as categorias' }), cats().map(function (k) { return h('option', { value: k, text: k, selected: state.cat === k }); }))));
+      h('option', { value: 'all', text: 'Todas as categorias' }), cats().map(function (k) { return h('option', { value: k, text: k, selected: state.cat === k }); })),
+      h('button', { class: 'chip', type: 'button', 'aria-pressed': state.onlyPP ? 'true' : 'false', onclick: function () { state.onlyPP = !state.onlyPP; render(); } }, 'Adiadas' + (nPP ? ' · ' + nPP : ''))));
 
     if (!state.ready && all.length === 0) {
       root.append(h('div', { class: 'empty' }, h('p', { text: state.slow ? 'Está demorando para carregar. Se continuar assim, confira sua conexão.' : 'Carregando suas tarefas…' })));
@@ -1084,7 +1111,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
           h('button', { class: 'btn', type: 'button', onclick: seedExamples }, 'Começar com exemplos'))));
       return root;
     }
-    function pass(t) { return (lv === 'all' || t.level === lv) && (state.cat === 'all' || t.cat === state.cat); }
+    function pass(t) { return (lv === 'all' || t.level === lv) && (state.cat === 'all' || t.cat === state.cat) && (!state.onlyPP || isPP(t)); }
     var open = all.filter(function (t) { var s = status(t); return s !== 'done' && s !== 'rest' && pass(t) && (state.filter === 'all' || s === state.filter); });
     var fin = all.filter(function (t) { var s = status(t); return (s === 'done' || s === 'rest') && pass(t); });
     if (!open.length) {
@@ -1092,25 +1119,8 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
         h('h2', { text: nFilt || state.filter !== 'all' ? 'Nada com esses filtros' : 'Tudo em dia' }),
         h('p', { text: nFilt || state.filter !== 'all' ? 'Tire os filtros para ver as outras tarefas.' : 'Nenhuma tarefa aberta agora. Que tal criar uma nova?' }),
         nFilt || state.filter !== 'all'
-          ? h('button', { class: 'btn', type: 'button', onclick: function () { state.filter = 'all'; state.level = 'all'; state.cat = 'all'; render(); } }, 'Limpar filtros')
+          ? h('button', { class: 'btn', type: 'button', onclick: function () { state.filter = 'all'; state.level = 'all'; state.cat = 'all'; state.onlyPP = false; render(); } }, 'Limpar filtros')
           : h('button', { class: 'btn primary', type: 'button', onclick: function () { openForm(null); } }, 'Nova tarefa')));
-    }
-    if (state.filter === 'all' && lv === 'all' && state.cat === 'all') {
-      var hid = S.hideAreas || [];
-      var gl = Array.from(state.tasks.values()).filter(function (m) { return m.level === 'meta' && !m.done && hid.indexOf(m.area || '') < 0; })
-        .sort(function (a, b) { return (a.due || '9999') < (b.due || '9999') ? -1 : 1; });
-      if (gl.length) {
-        var gsec = h('section', { class: 'group' }, h('h2', null, 'Metas em andamento', h('span', { class: 'c', text: String(gl.length) })));
-        gl.slice(0, 4).forEach(function (m) {
-          var gp = goalProgress(m), dt = dueText(m), ac = ensureTree().act.get(m.id);
-          gsec.append(h('button', { class: 'grow', type: 'button', onclick: function () { openTask(m.id); } },
-            h('span', { class: 'card-meta' }, ctag(catOf(m))), h('span', { class: 'card-title', text: m.title }),
-            gp.total ? progress(gp.d, gp.total) : null,
-            h('span', { class: 'card-due', text: (gp.total ? gp.d + ' de ' + gp.total + ' concluídos' : 'Sem degraus ainda') + (ac && m.seq === true ? ' · agora: ' + ac.title : '') + (dt ? ' · ' + dt : '') })));
-        });
-        if (gl.length > 4) gsec.append(h('button', { class: 'btn small', type: 'button', style: 'align-self:flex-start', onclick: function () { state.tab = 'goals'; render(); window.scrollTo(0, 0); } }, 'Ver todas as metas'));
-        root.append(gsec);
-      }
     }
     [['late', 'Atrasadas'], ['warn', 'Pedem atenção'], ['ok', 'Em andamento']].forEach(function (g) {
       var items = open.filter(function (t) { return status(t) === g[0]; });
@@ -1227,46 +1237,45 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     if (reportDue()) root.append(reportPanel(true));
     var mpn = missedPanel(); if (mpn) root.append(mpn);
     var ib = installBanner(); if (ib) root.append(ib);
-    var G = { late: [], due: [], plan: [], routine: [], step: [], done: [] }, others = [];
+    var G = { today: [], routine: [], late: [], tasks: [], done: [] }, goals = [];
     all.forEach(function (t) {
       var doneToday = (t.done && t.doneAt && dayKey(t.doneAt) === tk) || (rec(t) && t.lastDone && dayKey(t.lastDone) === tk);
       if (doneToday) { G.done.push(t); return; }
       if (t.done || resting(t)) return;
-      if (t.snooze && t.snooze > tk) return;
       if (status(t) === 'wait') return;
-      var sched = (t.due && t.due <= tk) || (t.plan && t.plan <= tk);
-      if (mode === 'quick' && (t.level === 'meta' || t.level === 'importante') && !rec(t)) { if (sched && !(t.plan && t.plan > tk)) others.push(t); return; }
-      if ((t.due && t.due < tk) || (t.plan && t.plan < tk)) G.late.push(t);
-      else if (t.due === tk) G.due.push(t);
-      else if (t.plan === tk) G.plan.push(t);
-      else if (rec(t) && t.repeat === 'daily') G.routine.push(t);
-      else if (mode === 'all' && t.level !== 'meta' && t.goal) { var rm = rootMeta(t); if (rm && ensureTree().act.get(rm.id) === t) G.step.push(t); }
+      if (t.level === 'meta') { if (mode === 'all') goals.push(t); return; }
+      var snoozed = !!(t.snooze && t.snooze > tk);
+      if (!snoozed && rec(t) && t.repeat === 'daily') { G.routine.push(t); return; }
+      if (!snoozed && (t.plan === tk || t.due === tk)) { G.today.push(t); return; }
+      if (mode !== 'all') return;
+      if (snoozed || (t.pp > 0 && t.plan && t.plan > tk) || (t.plan && t.plan < tk) || (t.due && t.due < tk)) { G.late.push(t); return; }
+      G.tasks.push(t);
     });
-    function byDate(a, b) { return (a.due || a.plan || '9999') < (b.due || b.plan || '9999') ? -1 : 1; }
+    function dkey(t) { return t.snooze || t.plan || t.due || '9999'; }
     function byTime(a, b) { var x = a.time || '99:99', y = b.time || '99:99'; return x < y ? -1 : x > y ? 1 : 0; }
-    G.late.sort(byDate); G.due.sort(byTime); G.plan.sort(byTime); G.routine.sort(byTime);
-    if (others.length) {
-      var nI = others.filter(function (t) { return t.level !== 'meta'; }).length, nM = others.length - nI, parts = [];
-      if (nI) parts.push(nI + (nI === 1 ? ' tarefa importante' : ' tarefas importantes'));
-      if (nM) parts.push(nM + (nM === 1 ? ' meta' : ' metas'));
-      root.append(h('button', { class: 'alertbtn', type: 'button', onclick: function () { state.tab = nI ? 'tasks' : 'goals'; render(); window.scrollTo(0, 0); } },
-        h('span', { text: 'Também para hoje: ' + parts.join(' e ') }), h('span', { class: 'chev', 'aria-hidden': 'true', text: '›' })));
-    }
-    var pending = G.late.length + G.due.length + G.plan.length + G.routine.length + G.step.length, doneN = G.done.length, total = pending + doneN;
+    G.today.sort(byTime); G.routine.sort(byTime); G.tasks.sort(byAge);
+    G.late.sort(function (a, b) { return dkey(a) < dkey(b) ? -1 : dkey(a) > dkey(b) ? 1 : 0; });
+    goals.sort(function (a, b) { var x = a.due || '9999', y = b.due || '9999'; return x < y ? -1 : x > y ? 1 : byAge(a, b); });
+    var pending = G.today.length + G.routine.length, doneN = G.done.length, total = pending + doneN;
+    var rest = G.late.length + G.tasks.length + goals.length;
     if (total) {
-      var head = h('section', { class: 'panel' }, h('h2', { text: doneN + ' de ' + total + ' feitas hoje' }), progress(doneN, total));
-      root.append(head);
-    } else {
-      root.append(h('div', { class: 'empty' }, h('h2', { text: others.length ? 'Nada rápido para hoje' : 'Nada marcado para hoje' }),
-        h('p', { text: mode === 'quick' ? 'Anote acima o que precisa fazer hoje. Em Rápidas ficam as tarefas simples e as rotinas do dia.' : 'Anote acima o que precisa fazer hoje.' })));
+      root.append(h('section', { class: 'panel' }, h('h2', { text: doneN + ' de ' + total + ' feitas hoje' }), progress(doneN, total)));
+    } else if (!rest) {
+      root.append(h('div', { class: 'empty' }, h('h2', { text: 'Nada marcado para hoje' }),
+        h('p', { text: mode === 'quick' ? 'Anote acima o que precisa fazer hoje. Em Tudo você vê também as outras tarefas e as metas.' : 'Anote acima o que precisa fazer hoje, ou crie tarefas e metas nas outras abas.' })));
       appendFree(root);
       return root;
     }
-    [['late', 'Atrasadas ou adiadas'], ['due', 'Vencem hoje'], ['plan', 'Planejadas para hoje'], ['routine', 'Rotina de hoje'], ['step', 'Próximos degraus das metas']].forEach(function (g) {
-      var items = G[g[0]]; if (!items.length) return;
-      root.append(h('section', { class: 'group' }, h('h2', null, g[1], h('span', { class: 'c', text: String(items.length) })), items.map(card)));
-    });
+    function sec(label, items, fn) {
+      if (!items.length) return;
+      root.append(h('section', { class: 'group' }, h('h2', null, label, h('span', { class: 'c', text: String(items.length) })), items.map(fn || card)));
+    }
+    sec(mode === 'all' ? 'Rápidas, para hoje' : 'Para hoje', G.today);
+    sec('Rotina de hoje', G.routine);
     if (G.done.length) root.append(foldBox('Feitas hoje', G.done.length, 'today', G.done.map(doneRow)));
+    sec('Adiadas e atrasadas', G.late);
+    sec('Tarefas', G.tasks);
+    sec('Metas', goals, goalCard);
     appendFree(root);
     return root;
   }
@@ -1293,6 +1302,42 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     state.tasks.forEach(function (t) { if (t.level === 'meta' && t.area === name) { t.area = ''; persistTask(t); } });
     state.delArea = null; if (state.area === name) state.area = 'all';
     persistSettings(); render(); toast('Menu apagado. As metas dele ficaram em "Sem menu".');
+  }
+  var GRIP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
+  function enableDrag(rootEl, onDrop) {
+    rootEl.addEventListener('pointerdown', function (e) {
+      var hd = e.target.closest ? e.target.closest('.lhandle') : null;
+      if (!hd || !rootEl.contains(hd)) return;
+      var item = hd.closest('.lnode'), box = item && item.parentElement; if (!box) return;
+      e.preventDefault();
+      try { hd.setPointerCapture(e.pointerId); } catch (x) {}
+      item.classList.add('dragging');
+      var moved = false, y0 = e.clientY, sc0 = window.scrollY, before = null;
+      function rowOf(el) { return el.querySelector('.lrow') || el; }
+      function sibsOf() { return Array.prototype.filter.call(box.children, function (c) { return c !== item && c.classList.contains('lnode'); }); }
+      function mark(sibs) {
+        sibs.forEach(function (c) { c.classList.remove('drop-before', 'drop-after'); });
+        if (before) before.classList.add('drop-before'); else if (sibs.length) sibs[sibs.length - 1].classList.add('drop-after');
+      }
+      function move(ev) {
+        moved = true;
+        var y = ev.clientY, i, r, sibs = sibsOf(); before = null;
+        item.style.transform = 'translateY(' + ((y - y0) + (window.scrollY - sc0)) + 'px)';
+        for (i = 0; i < sibs.length; i++) { r = rowOf(sibs[i]).getBoundingClientRect(); if (y < r.top + r.height / 2) { before = sibs[i]; break; } }
+        mark(sibs);
+        if (y < 90) window.scrollBy(0, -14); else if (y > window.innerHeight - 90) window.scrollBy(0, 14);
+      }
+      function up() {
+        hd.removeEventListener('pointermove', move); hd.removeEventListener('pointerup', up); hd.removeEventListener('pointercancel', up);
+        var sibs = sibsOf(); sibs.forEach(function (c) { c.classList.remove('drop-before', 'drop-after'); });
+        item.classList.remove('dragging'); item.style.transform = '';
+        try { hd.releasePointerCapture(e.pointerId); } catch (x) {}
+        if (!moved) return;
+        if (before) box.insertBefore(item, before); else box.appendChild(item);
+        if (onDrop) onDrop(Array.prototype.filter.call(box.children, function (c) { return c.classList.contains('lnode'); }).map(function (c) { return c.getAttribute('data-id'); }), box);
+      }
+      hd.addEventListener('pointermove', move); hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
+    });
   }
   function openAddSteps(parentId, afterId) {
     var ta = h('textarea', { id: 'as-text', style: 'min-height:150px', placeholder: 'Gênesis\nSalmos\n  Sl 1-50\n  Sl 51-100' });
@@ -1325,56 +1370,220 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     ids.forEach(function (id) { removeTask(id); });
     state.mapSel = null; state.mapDel = null; render(); toast(ids.length > 1 ? ids.length + ' degraus apagados.' : 'Degrau apagado.');
   }
+  function reopenMeta(m) {
+    if (m && m.done) { statAdd(m.doneAt || Date.now(), catOf(m), -1); m.done = false; m.doneAt = null; persistTask(m); }
+  }
+  function stepCatDefault(pid) {
+    var k = kidsOf(pid); if (k.length && k[0].cat) return k[0].cat;
+    var c = cats(); return c.indexOf('Estudos') >= 0 ? 'Estudos' : c[0];
+  }
+  function openLadder(id) { state.tab = 'goals'; state.mapId = id; state.mapSel = null; render(); window.scrollTo(0, 0); }
+  function delGoal(m) {
+    var ids = [m.id], k = ensureTree().kids;
+    (function w(x) { (k.get(x.id) || []).forEach(function (c) { ids.push(c.id); w(c); }); })(m);
+    ids.forEach(function (id) { removeTask(id); });
+    state.mapId = null; closeSheet(); render(); toast('Meta apagada.');
+  }
+  function openStepForm(n, parentId) {
+    var edit = !!n, pid = edit ? n.goal : parentId, par = state.tasks.get(pid); if (!par) return;
+    var err = h('p', { class: 'err', id: 'st-err', hidden: true });
+    var list = cats().slice(), cur = edit ? n.cat : stepCatDefault(pid); if (cur && list.indexOf(cur) < 0) list.push(cur);
+    var csel = h('select', { id: 'st-cat' }, list.map(function (k) { return h('option', { value: k, text: k, selected: k === cur }); }));
+    var acts = h('div', { class: 'actions' }, h('button', { class: 'btn primary', type: 'submit' }, 'Salvar'), h('button', { class: 'btn', type: 'button', onclick: closeSheet }, 'Cancelar'));
+    if (edit) {
+      var delB = h('button', { class: 'btn danger', type: 'button' }, 'Apagar'), armed = false, tm;
+      delB.addEventListener('click', function () {
+        if (!armed) { armed = true; delB.textContent = 'Confirmar'; tm = setTimeout(function () { armed = false; delB.textContent = 'Apagar'; }, 4000); return; }
+        clearTimeout(tm); closeSheet(); delNode(n);
+      });
+      acts.append(h('button', { class: 'btn', type: 'button', onclick: function () { closeSheet(); moveNode(n, -1); } }, '↑ Subir'),
+        h('button', { class: 'btn', type: 'button', onclick: function () { closeSheet(); moveNode(n, 1); } }, '↓ Descer'), delB);
+    }
+    var form = h('form', { novalidate: true, style: 'display:contents' },
+      h('div', { class: 'sheet-head' }, h('h2', { text: edit ? 'Editar degrau' : 'Novo degrau' }), h('button', { class: 'x', type: 'button', 'aria-label': 'Fechar', onclick: closeSheet }, '×')),
+      h('p', { class: 'hint', text: 'Meta: ' + par.title }),
+      h('div', { class: 'field' }, h('label', { class: 'lab', for: 'st-title', text: 'Título' }), h('input', { id: 'st-title', type: 'text', maxlength: '120', autocomplete: 'off', value: edit ? n.title : '' }), err),
+      h('div', { class: 'field' }, h('label', { class: 'lab', for: 'st-note', text: 'O que fazer neste degrau (opcional)' }), h('textarea', { id: 'st-note' }, edit ? (n.note || '') : '')),
+      h('div', { class: 'two' },
+        h('div', { class: 'field' }, h('label', { class: 'lab', for: 'st-due', text: 'Prazo (opcional)' }), h('input', { id: 'st-due', type: 'date', value: edit ? (n.due || '') : '' })),
+        h('div', { class: 'field' }, h('label', { class: 'lab', for: 'st-cat', text: 'Categoria' }), csel)),
+      acts);
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var title = $('st-title').value.trim();
+      if (!title) { err.textContent = 'Escreva o título do degrau.'; err.hidden = false; $('st-title').focus(); return; }
+      var now = Date.now();
+      if (edit) {
+        n.title = title.slice(0, 120); n.note = $('st-note').value; n.due = $('st-due').value || null; n.cat = $('st-cat').value; persistTask(n);
+      } else {
+        put({ id: newId(), title: title.slice(0, 120), level: 'simples', cat: $('st-cat').value, repeat: 'none', note: $('st-note').value, steps: [], area: '', goal: pid, plan: null, due: $('st-due').value || null, time: null, createdAt: now, lastSeen: now, done: false, ord: nextOrd(pid) });
+        reopenMeta(rootMeta(state.tasks.get(pid)) || (par.level === 'meta' ? par : null));
+      }
+      tree = null; closeSheet(); render(); toast(edit ? 'Salvo.' : 'Degrau adicionado.');
+    });
+    var sheet = $('sheet'); sheet.setAttribute('aria-label', edit ? 'Editar degrau' : 'Novo degrau');
+    if ($('scrim').hidden) showSheet();
+    sheet.replaceChildren(form);
+    $('st-title').focus();
+  }
+  function openGoalForm(m, o) {
+    o = o || {};
+    var edit = !!m, areas = state.settings.areas || [], cs = cats();
+    var err = h('p', { class: 'err', id: 'g-err', hidden: true });
+    var rows = h('div', { class: 'srows' });
+    function addRow(t, nt) {
+      var row = h('div', { class: 'srow lnode' });
+      var hd = h('button', { class: 'lhandle', type: 'button', 'aria-label': 'Arrastar para mudar a ordem' }); hd.innerHTML = GRIP;
+      var ti = h('input', { type: 'text', class: 's-title', maxlength: '120', placeholder: 'Degrau (ex.: Gênesis)', autocomplete: 'off', 'aria-label': 'Título do degrau', value: t || '' });
+      var no = h('textarea', { class: 's-note', rows: '2', placeholder: 'O que fazer neste degrau (opcional)', 'aria-label': 'Anotação do degrau' }, nt || '');
+      var rm = h('button', { class: 'btn small', type: 'button', 'aria-label': 'Remover degrau', onclick: function () { row.remove(); } }, '×');
+      row.append(hd, h('div', { class: 'sfields' }, ti, no), rm);
+      rows.append(row); return ti;
+    }
+    enableDrag(rows, null);
+    var acts = h('div', { class: 'actions' }, h('button', { class: 'btn primary', type: 'submit' }, 'Salvar'), h('button', { class: 'btn', type: 'button', onclick: closeSheet }, 'Cancelar'));
+    if (edit) {
+      var delB = h('button', { class: 'btn danger', type: 'button' }, 'Apagar meta'), armed = false, tm;
+      delB.addEventListener('click', function () {
+        if (!armed) { armed = true; delB.textContent = 'Confirmar: apaga a meta e os degraus'; tm = setTimeout(function () { armed = false; delB.textContent = 'Apagar meta'; }, 4000); return; }
+        clearTimeout(tm); delGoal(m);
+      });
+      acts.append(delB);
+    }
+    var stepsBox = null;
+    if (!edit) {
+      addRow('', '');
+      var catSel = h('select', { id: 'g-cat' }, cs.map(function (k) { return h('option', { value: k, text: k, selected: k === (cs.indexOf('Estudos') >= 0 ? 'Estudos' : cs[0]) }); }));
+      stepsBox = h('div', { class: 'field' }, h('span', { class: 'lab', text: 'Degraus' }),
+        h('p', { class: 'hint', text: 'Cada degrau vira uma tarefa quando chega a vez dele. Arraste pelos pontinhos para mudar a ordem.' }),
+        rows,
+        h('div', { class: 'actions' }, h('button', { class: 'btn small', type: 'button', onclick: function () { addRow('', '').focus(); } }, '+ Degrau')),
+        h('div', { class: 'field' }, h('label', { class: 'lab', for: 'g-cat', text: 'Categoria das tarefas dos degraus' }), catSel));
+    }
+    var form = h('form', { novalidate: true, style: 'display:contents' },
+      h('div', { class: 'sheet-head' }, h('h2', { text: edit ? 'Editar meta' : 'Nova meta' }), h('button', { class: 'x', type: 'button', 'aria-label': 'Fechar', onclick: closeSheet }, '×')),
+      h('div', { class: 'field' }, h('label', { class: 'lab', for: 'g-title', text: 'Título' }), h('input', { id: 'g-title', type: 'text', maxlength: '120', autocomplete: 'off', placeholder: 'Ex.: Ler a Bíblia', value: edit ? m.title : (o.title || '') }), err),
+      h('div', { class: 'field' }, h('label', { class: 'lab', for: 'g-note', text: 'O que é a meta (opcional)' }), h('textarea', { id: 'g-note', placeholder: 'Ex.: ler os 66 livros' }, edit ? (m.note || '') : (o.note || ''))),
+      h('div', { class: 'two' },
+        h('div', { class: 'field' }, h('label', { class: 'lab', for: 'g-area', text: 'Menu' }), h('select', { id: 'g-area' }, h('option', { value: '', text: 'Sem menu' }), areas.map(function (k) { return h('option', { value: k, text: k, selected: (edit ? m.area : (o.area || '')) === k }); }))),
+        h('div', { class: 'field' }, h('label', { class: 'lab', for: 'g-due', text: 'Concluir até' }), h('input', { id: 'g-due', type: 'date', value: edit ? (m.due || '') : '' }))),
+      edit ? h('p', { class: 'hint', text: 'Os degraus ficam na tela da meta: lá você adiciona, edita e arrasta.' }) : stepsBox,
+      acts);
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var title = $('g-title').value.trim();
+      if (!title) { err.textContent = 'Escreva o nome da meta.'; err.hidden = false; $('g-title').focus(); return; }
+      var n = Date.now(), obj = edit ? m : { id: newId(), createdAt: n, done: false, level: 'meta', cat: 'Pessoal', repeat: 'none', steps: [], goal: '', seq: true, plan: null, time: null };
+      obj.title = title.slice(0, 120); obj.note = $('g-note').value; obj.area = $('g-area').value; obj.due = $('g-due').value || null; obj.lastSeen = n;
+      put(obj);
+      var made = 0;
+      if (!edit) {
+        var cat = $('g-cat').value;
+        Array.prototype.forEach.call(rows.children, function (row) {
+          var st = row.querySelector('.s-title').value.trim(); if (!st) return;
+          made++;
+          put({ id: newId(), title: st.slice(0, 120), level: 'simples', cat: cat, repeat: 'none', note: row.querySelector('.s-note').value, steps: [], area: '', goal: obj.id, plan: null, due: null, time: null, createdAt: n + made, lastSeen: n, done: false, ord: made * 10 });
+        });
+      }
+      tree = null;
+      if (o.fromIdea) removeIdea(o.fromIdea);
+      closeSheet();
+      if (!edit) { state.tab = 'goals'; state.mapId = obj.id; state.mapSel = null; }
+      render(); window.scrollTo(0, 0);
+      toast(edit ? 'Salvo.' : made ? 'Meta criada com ' + made + (made === 1 ? ' degrau.' : ' degraus.') : 'Meta criada. Toque em + Degrau para montar a escada.');
+    });
+    var sheet = $('sheet'); sheet.setAttribute('aria-label', edit ? 'Editar meta' : 'Nova meta');
+    if ($('scrim').hidden) showSheet();
+    sheet.replaceChildren(form);
+    $('g-title').focus();
+  }
   function viewMap() {
     var m = state.tasks.get(state.mapId);
     if (!m) { state.mapId = null; return viewGoals(); }
-    var root = h('div', { class: 'view' }), act = ensureTree().act.get(m.id), gp = goalProgress(m);
-    root.append(h('div', { class: 'actions' }, h('button', { class: 'btn small', type: 'button', onclick: function () { state.mapId = null; state.mapSel = null; render(); window.scrollTo(0, 0); } }, '‹ Metas'),
-      h('button', { class: 'btn small', type: 'button', onclick: function () { openTask(m.id); } }, 'Detalhes da meta')));
+    var root = h('div', { class: 'view' }), act = ensureTree().act.get(m.id), gp = goalProgress(m), dt = dueText(m);
+    root.append(h('div', { class: 'actions' },
+      h('button', { class: 'btn small', type: 'button', onclick: function () { state.mapId = null; state.mapSel = null; render(); window.scrollTo(0, 0); } }, '‹ Metas'),
+      h('button', { class: 'btn small', type: 'button', onclick: function () { openGoalForm(m); } }, 'Editar meta')));
     var seq = h('input', { id: 'seq', type: 'checkbox', checked: m.seq === true, onchange: function (e) { m.seq = e.target.checked; persistTask(m); render(); } });
     var head = h('section', { class: 'panel' }, h('h2', { text: m.title }));
-    if (gp.total) head.append(progress(gp.d, gp.total), h('p', { class: 'hint', text: gp.d + ' de ' + gp.total + ' degraus · ' + Math.round(gp.d / gp.total * 100) + '%' }));
-    else head.append(h('p', { class: 'hint', text: 'Ainda sem degraus. Toque em "+ Degraus" para montar o mapa.' }));
+    if (m.note) head.append(h('p', { class: 'gnote', text: m.note }));
+    if (gp.total) head.append(progress(gp.d, gp.total), h('p', { class: 'hint', text: gp.d + ' de ' + gp.total + (gp.total === 1 ? ' degrau' : ' degraus') + ' · ' + Math.round(gp.d / gp.total * 100) + '%' + (dt ? ' · ' + dt : '') }));
+    else head.append(h('p', { class: 'hint', text: 'Ainda sem degraus. Toque em + Degrau para montar a escada.' + (dt ? ' · ' + dt : '') }));
     if (act && m.seq === true) head.append(h('p', { class: 'msg', text: 'Agora: ' + act.title, style: 'margin:0;font-weight:600' }));
     head.append(h('label', { class: 'check-line', for: 'seq' }, seq, h('span', null, 'Um degrau de cada vez', h('br'), h('small', { class: 'hint', text: 'Só o próximo degrau aparece em Hoje e Tarefas. Ao concluir, o seguinte entra.' }))));
     root.append(head);
-    var list = h('div', { class: 'mapt' });
-    function draw(n, depth) {
+    var list = h('div', { class: 'ladder' });
+    function build(n, depth, box) {
       var ch = kidsOf(n.id), g = ch.length > 0, lv = g ? leavesOf(n) : [], d = lv.filter(function (x) { return x.done; }).length;
-      var st = n.done ? 'done' : (act && act.id === n.id && m.seq === true ? 'now' : 'wait');
-      var coll = state.mapC[n.id] !== undefined ? state.mapC[n.id] : (g && d === lv.length);
-      var lead = g ? h('button', { class: 'mchev', type: 'button', 'aria-expanded': coll ? 'false' : 'true', 'aria-label': (coll ? 'Abrir ' : 'Recolher ') + n.title, onclick: function () { state.mapC[n.id] = !coll; render(); } }, '›') : h('span', { class: 'mdot' });
-      list.append(h('div', { class: 'mnode ' + (g && d === lv.length ? 'done' : st), style: '--d:' + depth }, lead,
-        h('button', { class: 'mmain', type: 'button', 'aria-expanded': state.mapSel === n.id ? 'true' : 'false', onclick: function () { state.mapSel = state.mapSel === n.id ? null : n.id; state.mapDel = null; render(); } },
-          h('span', { class: 'mt', text: n.title }), g ? h('span', { class: 'ms', text: d + '/' + lv.length }) : (st === 'now' ? h('span', { class: 'ms now', text: 'agora' }) : null))));
-      if (state.mapSel === n.id) {
-        var bar = h('div', { class: 'mbar', style: '--d:' + depth }), armed = state.mapDel === n.id;
-        bar.append(h('button', { class: 'btn small', type: 'button', onclick: function () { moveNode(n, -1); } }, '↑ Subir'),
-          h('button', { class: 'btn small', type: 'button', onclick: function () { moveNode(n, 1); } }, '↓ Descer'),
-          h('button', { class: 'btn small', type: 'button', onclick: function () { openAddSteps(n.id, null); } }, '+ Dentro'),
-          h('button', { class: 'btn small', type: 'button', onclick: function () { openAddSteps(n.goal, n.id); } }, '+ Depois'));
-        if (!g) bar.append(h('button', { class: 'btn small primary', type: 'button', onclick: function () { toggleDone(n); } }, n.done ? 'Reabrir' : 'Concluir'));
-        bar.append(h('button', { class: 'btn small', type: 'button', onclick: function () { openForm(n, { direct: true }); } }, 'Editar'),
-          h('button', { class: 'btn small danger', type: 'button', onclick: function () { if (!armed) { state.mapDel = n.id; render(); return; } delNode(n); } }, armed ? 'Confirmar apagar' + (g ? ' tudo' : '') : 'Apagar'));
-        list.append(bar);
+      var allDone = g ? d === lv.length : !!n.done;
+      var isNow = !g && !n.done && act && act.id === n.id && m.seq === true;
+      var coll = state.mapC[n.id] !== undefined ? state.mapC[n.id] : (g && allDone);
+      var lead;
+      if (g) lead = h('button', { class: 'mchev', type: 'button', 'aria-expanded': coll ? 'false' : 'true', 'aria-label': (coll ? 'Abrir ' : 'Recolher ') + n.title, onclick: function () { state.mapC[n.id] = !coll; render(); } }, '›');
+      else {
+        var bx = h('span', { class: 'box' }); bx.innerHTML = CHECK;
+        lead = h('button', { class: 'check' + (n.done ? ' on' : ''), type: 'button', role: 'checkbox', 'aria-checked': n.done ? 'true' : 'false', 'aria-label': (n.done ? 'Desmarcar: ' : 'Concluir: ') + n.title, onclick: function () { toggleDone(n); } }, bx);
       }
-      if (g && !coll) ch.forEach(function (c) { draw(c, depth + 1); });
+      var sub = g ? d + ' de ' + lv.length + ' concluídos' : (n.note ? n.note.split('\n')[0] : '');
+      var main = h('button', { class: 'lmain', type: 'button', onclick: function () { openStepForm(n); } },
+        h('span', { class: 'lt', text: n.title }),
+        sub ? h('span', { class: 'ls', text: sub }) : null,
+        !g && !n.done && n.due ? h('span', { class: 'ls', text: dueText(n) }) : null,
+        isNow ? h('span', { class: 'lnow', text: 'agora' }) : null);
+      var handle = h('button', { class: 'lhandle', type: 'button', 'aria-label': 'Arrastar para mudar a ordem: ' + n.title }); handle.innerHTML = GRIP;
+      var wrap = h('div', { class: 'lnode', 'data-id': n.id }, h('div', { class: 'lrow' + (allDone ? ' done' : '') + (isNow ? ' now' : '') }, lead, main, handle));
+      if (g && !coll) { var kb = h('div', { class: 'lkids' }); ch.forEach(function (c) { build(c, depth + 1, kb); }); wrap.append(kb); }
+      box.append(wrap);
     }
-    kidsOf(m.id).forEach(function (c) { draw(c, 0); });
+    kidsOf(m.id).forEach(function (c) { build(c, 0, list); });
+    enableDrag(list, function (ids) {
+      var arr = ids.map(function (id) { return state.tasks.get(id); }).filter(Boolean);
+      reorder(arr); render();
+    });
     root.append(list);
+    root.append(h('div', { class: 'actions' },
+      h('button', { class: 'btn primary', type: 'button', onclick: function () { openStepForm(null, m.id); } }, '+ Degrau'),
+      h('button', { class: 'btn small', type: 'button', onclick: function () { openAddSteps(m.id, null); } }, 'Colar vários')));
     return root;
+  }
+  function goalCard(m) {
+    var gp = goalProgress(m), dt = dueText(m), ac = ensureTree().act.get(m.id), parts = [];
+    parts.push(gp.total ? gp.d + ' de ' + gp.total + (gp.total === 1 ? ' degrau' : ' degraus') : 'Sem degraus ainda');
+    if (ac && m.seq === true) parts.push('agora: ' + ac.title);
+    if (dt) parts.push(dt);
+    return h('button', { class: 'grow', type: 'button', onclick: function () { openLadder(m.id); } },
+      m.area ? h('span', { class: 'card-meta' }, ctag(m.area)) : null,
+      h('span', { class: 'card-title', text: m.title }),
+      gp.total ? progress(gp.d, gp.total) : null,
+      h('span', { class: 'card-due', text: parts.join(' · ') }));
   }
 
   function viewGoals() {
     var S = state.settings, areas = S.areas || [], root = h('div', { class: 'view' });
     var goals = Array.from(state.tasks.values()).filter(function (t) { return t.level === 'meta'; });
     state.area = 'all';
-    var orphan = goals.some(function (g) { return !g.area || areas.indexOf(g.area) < 0; });
     function areaOf(g) { return g.area && areas.indexOf(g.area) >= 0 ? g.area : ''; }
-    root.append(h('p', { class: 'lead', text: 'Metas são objetivos que levam tempo. Dê uma data e ligue tarefas a cada uma para ver a barra de progresso andar.' }));
-
     var hidden = S.hideAreas || [];
     var nHid = areas.filter(function (a) { return hidden.indexOf(a) >= 0; }).length;
+    var shown = goals.filter(function (g) { return hidden.indexOf(areaOf(g)) < 0; });
+    var open = shown.filter(function (g) { return !g.done; }), fin = shown.filter(function (g) { return g.done; });
+    open.sort(function (a, b) { var da = a.due || '9999', db = b.due || '9999'; return da < db ? -1 : da > db ? 1 : byAge(a, b); });
+    if (!goals.length) {
+      root.append(h('div', { class: 'empty' }, h('h2', { text: 'Sem metas ainda' }),
+        h('p', { text: 'Uma meta leva tempo. Quebre em degraus, como os livros da Bíblia, e veja a barra de progresso andar.' }),
+        h('button', { class: 'btn primary', type: 'button', onclick: function () { openGoalForm(null); } }, 'Criar uma meta')));
+    } else if (!open.length && !fin.length) {
+      root.append(h('div', { class: 'empty' }, h('p', { text: 'Nenhuma meta para mostrar. Veja se os menus estão marcados em Menus.' })));
+    } else {
+      var used = {}; open.forEach(function (g) { used[areaOf(g)] = 1; });
+      if (Object.keys(used).length > 1) {
+        areas.concat(['']).forEach(function (a) {
+          var items = open.filter(function (g) { return areaOf(g) === a; });
+          if (items.length) root.append(h('section', { class: 'group' }, h('h2', null, a || 'Sem menu', h('span', { class: 'c', text: String(items.length) })), items.map(goalCard)));
+        });
+      } else if (open.length) root.append(h('section', { class: 'group' }, open.map(goalCard)));
+      if (fin.length) { fin.sort(function (a, b) { return doneStamp(b) - doneStamp(a); }); root.append(foldBox('Metas concluídas', fin.length, 'goals', fin.map(doneRow))); }
+    }
     root.append(h('div', { class: 'filters' },
       h('button', { class: 'btn small', type: 'button', 'aria-expanded': state.manage ? 'true' : 'false', onclick: function () { state.manage = !state.manage; state.delArea = null; state.renArea = null; render(); } },
         'Menus', nHid ? h('span', { class: 'badge', text: nHid + ' oculto' + (nHid > 1 ? 's' : '') }) : null)));
@@ -1402,28 +1611,6 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
       root.append(mp);
     }
 
-    var preArea = state.area === 'all' ? '' : state.area;
-    if (!goals.length) {
-      root.append(h('div', { class: 'empty' }, h('h2', { text: 'Sem metas ainda' }),
-        h('p', { text: 'Exemplos: aprender inglês, juntar uma reserva, terminar um curso. Cada meta pode ter uma data para concluir.' }),
-        h('button', { class: 'btn primary', type: 'button', onclick: function () { openForm(null, { level: 'meta', area: preArea }); } }, 'Criar uma meta')));
-      return root;
-    }
-    var shown = goals.filter(function (g) { return (S.hideAreas || []).indexOf(areaOf(g)) < 0; });
-    var open = shown.filter(function (g) { return !g.done; }), fin = shown.filter(function (g) { return g.done; });
-    open.sort(function (a, b) { var da = a.due || '9999', db = b.due || '9999'; return da < db ? -1 : da > db ? 1 : byAge(a, b); });
-    if (!open.length && !fin.length) {
-      root.append(h('div', { class: 'empty' }, h('p', { text: 'Nenhuma meta para mostrar. Veja se os menus estão marcados em Menus.' })));
-    } else if (state.area === 'all') {
-      areas.concat(['']).forEach(function (a) {
-        var items = open.filter(function (g) { return areaOf(g) === a; });
-        if (items.length) root.append(h('section', { class: 'group' }, h('h2', null, a || 'Sem menu', h('span', { class: 'c', text: String(items.length) })), items.map(card)));
-      });
-    } else if (open.length) {
-      root.append(h('section', { class: 'group' }, open.map(card)));
-    }
-    if (fin.length) { fin.sort(function (a, b) { return doneStamp(b) - doneStamp(a); }); root.append(foldBox('Metas concluídas', fin.length, 'goals', fin.map(doneRow))); }
-    root.append(h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: function () { openForm(null, { level: 'meta', area: preArea }); } }, '+ Nova meta')));
     return root;
   }
 
@@ -1605,7 +1792,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     } else {
       var ed = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Editar: ' + i.title, onclick: function () { openIdeaForm(i); } }); ed.innerHTML = PENCIL;
       acts.append(h('button', { class: 'btn small primary', type: 'button', onclick: function () { openForm(null, { title: i.title, note: i.note, fromIdea: i.id }); } }, 'Virar tarefa'),
-        h('button', { class: 'btn small', type: 'button', onclick: function () { openForm(null, { level: 'meta', title: i.title, note: i.note, fromIdea: i.id }); } }, 'Virar meta'),
+        h('button', { class: 'btn small', type: 'button', onclick: function () { openGoalForm(null, { title: i.title, note: i.note, fromIdea: i.id }); } }, 'Virar meta'),
         h('button', { class: 'btn small', type: 'button', onclick: function () { i.archived = true; putIdea(i); render(); toast('Nota arquivada.'); } }, 'Arquivar'), ed);
     }
     return h('div', { class: 'idea' },
@@ -1705,7 +1892,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
       });
       var useBox = h('div', { class: 'opt-list', hidden: true },
         h('button', { class: 'btn', type: 'button', onclick: function () { closeSheet(); openForm(null, { title: i.title, note: i.note, fromIdea: i.id }); } }, 'Virar tarefa'),
-        h('button', { class: 'btn', type: 'button', onclick: function () { closeSheet(); openForm(null, { level: 'meta', title: i.title, note: i.note, fromIdea: i.id }); } }, 'Virar meta'),
+        h('button', { class: 'btn', type: 'button', onclick: function () { closeSheet(); openGoalForm(null, { title: i.title, note: i.note, fromIdea: i.id }); } }, 'Virar meta'),
         h('button', { class: 'btn', type: 'button', onclick: function () { closeSheet(); openForm(null, { title: i.title, note: i.note, plan: todayKey(), fromIdea: i.id }); } }, 'Fazer hoje'),
         h('button', { class: 'btn', type: 'button', onclick: function () { i.archived = true; putIdea(i); closeSheet(); render(); toast('Nota arquivada.'); } }, 'Arquivar'));
       var useBtn = h('button', { class: 'fold', type: 'button', 'aria-expanded': 'false', onclick: function () { useBox.hidden = !useBox.hidden; useBtn.setAttribute('aria-expanded', useBox.hidden ? 'false' : 'true'); } },
@@ -1739,6 +1926,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
 
   /* ---------- novidades, sobre e convite ---------- */
   var CHANGELOG = [
+    { v: 'Beta 1.7', d: '18/12/2026', items: ['Hoje: Rápidas mostra só o que você marcou para hoje. Tudo mostra tudo, nesta ordem: rápidas, adiadas e atrasadas, tarefas e metas.', 'Tarefas: sem o bloco de metas. Ficou o filtro por categoria e um botão para ver só as tarefas adiadas.', 'Metas mais simples: toque em + Nova meta, escreva o título e a anotação e acrescente degraus com o +. Arraste pelos pontinhos para mudar a ordem. O primeiro degrau aparece em Tarefas e, ao concluir, o próximo entra.', 'Botão Voltar do celular: o Rumo pergunta antes de sair. Dentro de Mais e das metas, o Voltar volta uma tela por vez.'] },
     { v: 'Beta 1.6', d: '18/12/2026', items: ['Metas com mapa de degraus: monte a meta em etapas e subetapas (Bíblia, Gênesis, Salmos 1-50…). Um degrau de cada vez: ao concluir, o próximo entra e a barra de progresso anda. Dá para subir, descer e acrescentar degraus a qualquer momento.', 'Hoje: escolha entre Rápidas e Tudo.', 'Tarefas: filtro só por categoria.', 'Notas: título separado da anotação, todas as pastas dentro de um menu só e "Usar esta nota" como submenu.', 'Paleta de cores maior e cor personalizada nas categorias.', 'Aviso do dia no celular, mesmo bloqueado, com horário que você escolhe (em Aparência e perfil > Avisos).', 'Temas leves em datas especiais, como o Natal. Dá para desligar em Aparência e perfil.'] },
     { v: 'Beta 1.5', d: '18/12/2026', items: ['Hoje ficou mais leve: só as tarefas simples e as rotinas, com uma barra avisando o que mais é para hoje. Saudação maior e campo para anotar uma tarefa rápida.', 'Tarefas reúne tudo, com suas metas em andamento no topo.', 'Metas viram progresso: ligue tarefas a uma meta e veja a barra andar.', 'Ideias virou Notas: escreva rápido, organize em pastas recolhidas e mande para tarefa, meta ou Hoje.', 'Dê uma nota de 1 a 5 ao Rumo em Mais > Feedback.', 'Mais > Privacidade e dados: exportar tudo e apagar a conta.', 'Sobre: só a novidade atual aparece, as antigas ficam num menu.'] },
     { v: 'Beta 1.4', d: '18/12/2026', items: ['Botão Adiar nas tarefas (amanhã, daqui a 3 dias, próxima segunda ou uma data). O Histórico mostra as adiadas por semana e avisa quando uma tarefa é adiada várias vezes.', 'Aviso em Hoje com o que ficou pendente ontem. O relatório da semana também conta o que ficou para trás.', 'Categorias suas: crie na hora ao criar a tarefa e apague com confirmação.', 'Menus das Metas reunidos num botão só: mostrar ou ocultar, renomear, apagar e criar.', 'Feedbacks: a versão atual aparece e as anteriores ficam num menu.', 'Aparência e perfil com cada bloco recolhido num menu.', 'Relatório da semana, gráfico de atrasadas, lembrete no horário e avisos que funcionam no Chrome do Android.'] },
@@ -1748,7 +1936,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     { v: 'Beta 1.1', d: '15/12/2026', items: ['Caixinha para marcar a tarefa e lápis para editar.', 'Aba Hoje.', 'Datas: planejada para e prazo final. Metas com data para concluir.', 'Menus de metas criados e apagados por você.'] },
     { v: 'Beta 1.0', d: '14/12/2026', items: ['Cadastro e login.', 'Tarefas, metas, semáforo de cores, resumo e feedback.'] }
   ];
-  var NEXT = ['Lembrete no horário de cada tarefa com o app fechado', 'Novo visual das Metas e ajustes na Aparência', 'Aplicativo para instalar (APK)'];
+  var NEXT = ['Lembrete no horário de cada tarefa com o app fechado', 'Ajustes na Aparência', 'Aplicativo na Play Store'];
   function maybeNews() {
     try {
       var seen = localStorage.getItem('rumo.seen');
@@ -2267,8 +2455,8 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
       if (gp2.total) lw.append(progress(gp2.d, gp2.total), h('p', { class: 'hint', text: gp2.d + ' de ' + gp2.total + ' concluídos' + (actv && t.seq === true ? ' · agora: ' + actv.title : '') }));
       else lw.append(h('p', { class: 'hint', text: 'Sem degraus ainda. Quebre a meta em etapas, como os livros da Bíblia.' }));
       lw.append(h('div', { class: 'actions' },
-        h('button', { class: 'btn small primary', type: 'button', onclick: function () { closeSheet(); state.tab = 'goals'; state.mapId = t.id; state.mapSel = null; render(); window.scrollTo(0, 0); } }, 'Abrir mapa'),
-        h('button', { class: 'btn small', type: 'button', onclick: function () { closeSheet(); openAddSteps(t.id, null); } }, '+ Degraus')));
+        h('button', { class: 'btn small primary', type: 'button', onclick: function () { closeSheet(); state.tab = 'goals'; state.mapId = t.id; state.mapSel = null; render(); window.scrollTo(0, 0); } }, 'Abrir degraus'),
+        h('button', { class: 'btn small', type: 'button', onclick: function () { closeSheet(); openStepForm(null, t.id); } }, '+ Degrau')));
       body.push(lw);
     }
     if (t.goal && state.tasks.get(t.goal)) body.push(h('p', { class: 'hint', text: 'Faz parte de: ' + crumb(t) }));
@@ -2436,14 +2624,51 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
   window.addEventListener('appinstalled', function () { deferredInstall = null; try { localStorage.setItem('rumo.installHint', '1'); } catch (e) {} render(); });
   $('btnNew').addEventListener('click', function () {
     if (state.tab === 'ideas') openIdeaForm(null);
-    else if (state.tab === 'goals' && state.mapId) openAddSteps(state.mapId, null);
-    else if (state.tab === 'goals') openForm(null, { level: 'meta', area: state.area === 'all' ? '' : state.area });
+    else if (state.tab === 'goals' && state.mapId) openStepForm(null, state.mapId);
+    else if (state.tab === 'goals') openGoalForm(null);
     else if (state.tab === 'today') openForm(null, { plan: todayKey() });
     else openForm(null);
   });
   $('scrim').addEventListener('click', function (e) { if (e.target === $('scrim')) closeSheet(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('scrim').hidden) closeSheet(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { render(); checkAlerts(); remindDue(); } });
+
+  /* ---------- botão Voltar do celular ---------- */
+  var guard = { armed: false, leaving: false, box: null };
+  function pushGuard() { try { history.pushState({ rumo: 1 }, ''); } catch (e) {} }
+  function closeExit() { if (guard.box) { guard.box.remove(); guard.box = null; } }
+  function leaveApp() {
+    closeExit(); guard.leaving = true;
+    try { window.close(); } catch (e) {}
+    try { history.back(); } catch (e) {}
+    setTimeout(function () { if (!document.hidden) toast('Aperte Voltar mais uma vez para sair.'); }, 600);
+  }
+  function askExit() {
+    if (guard.box) return;
+    var stay = h('button', { class: 'btn primary', type: 'button', onclick: closeExit }, 'Ficar no Rumo');
+    guard.box = h('div', { class: 'exitdlg', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': 'Sair do Rumo' },
+      h('div', null, h('h2', { text: 'Sair do Rumo?' }), h('p', { text: 'Suas tarefas já estão salvas.' }),
+        h('div', { class: 'actions' }, stay, h('button', { class: 'btn', type: 'button', onclick: leaveApp }, 'Sair'))));
+    document.body.append(guard.box); stay.focus();
+  }
+  function armGuard() {
+    if (guard.armed) return; guard.armed = true;
+    try { history.replaceState({ rumo: 0 }, ''); } catch (e) {}
+    pushGuard();
+  }
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, armGuard, { once: true, passive: true }); });
+  window.addEventListener('popstate', function () {
+    if (!guard.armed || guard.leaving) return;
+    pushGuard();
+    if (guard.box) { closeExit(); return; }
+    if (!$('scrim').hidden) { closeSheet(); return; }
+    if (state.tab === 'goals' && state.mapId) { state.mapId = null; state.mapSel = null; render(); window.scrollTo(0, 0); return; }
+    if (state.tab === 'more' && state.sub) { state.sub = null; render(); window.scrollTo(0, 0); return; }
+    askExit();
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && guard.leaving) { guard.leaving = false; closeExit(); if (!history.state || history.state.rumo !== 1) pushGuard(); }
+  });
 
   init();
 })();

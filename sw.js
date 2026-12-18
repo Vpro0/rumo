@@ -1,5 +1,5 @@
 // Guarda o app no aparelho para abrir rápido. Os dados das tarefas vêm sempre do Supabase.
-const CACHE = 'rumo-beta-1.6';
+const CACHE = 'rumo-beta-1.7';
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
