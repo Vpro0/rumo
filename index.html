@@ -206,6 +206,8 @@ textarea { resize: vertical; min-height: 84px; }
 .exitdlg > div { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 20px; max-width: 340px; width: 100%; display: flex; flex-direction: column; gap: 12px; }
 .exitdlg h2 { font-size: 1.2rem; }
 .exitdlg p { margin: 0; color: var(--muted); }
+.demobar { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--warn-bg); color: var(--warn); border-radius: 12px; padding: 4px 6px 4px 12px; font-size: 0.88rem; font-weight: 500; }
+.demobar .linkbtn { color: var(--warn); min-height: 36px; white-space: nowrap; }
 .season { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--line); background: linear-gradient(135deg, var(--s1), var(--s2)), var(--surface); }
 .season svg { flex: none; width: 56px; height: 56px; }
 .season .st { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; line-height: 1.2; }
@@ -465,7 +467,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
   var PERIOD = { daily: DAY, weekly: 7 * DAY, monthly: 30 * DAY };
   var STATUS = { ok: 'Em andamento', warn: 'Atenção', late: 'Atrasada', rest: 'Feita', done: 'Concluída' };
   var GROUPS = [['late', 'Atrasadas'], ['warn', 'Pedem atenção'], ['ok', 'Em andamento'], ['rest', 'Feitas no período'], ['done', 'Concluídas']];
-  var APP_VERSION = 'Beta 1.7';
+  var APP_VERSION = 'Beta 1.7.1';
   // Cole aqui os dois valores do seu projeto no Supabase (veja o GUIA.md, passo 3).
   var SUPA_URL = 'https://odonvgdqffxojrpscqlv.supabase.co';
   var SUPA_KEY = 'sb_publishable_C1nQ1t3fEXswf9EzystI9w_XX3noLh9';
@@ -773,6 +775,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     var links = h('div', { class: 'auth-links' });
     if (authMode === 'login') links.append(
       h('button', { class: 'linkbtn', type: 'button', onclick: function () { authMode = 'signup'; renderAuth(); } }, 'Criar conta'),
+      h('button', { class: 'linkbtn', type: 'button', onclick: startDemo }, 'Experimentar sem conta'),
       h('button', { class: 'linkbtn', type: 'button', onclick: function () { authMode = 'reset'; renderAuth(); } }, 'Esqueci a senha'));
     else if (!isRec) links.append(h('button', { class: 'linkbtn', type: 'button', onclick: function () { authMode = 'login'; renderAuth(); } }, 'Já tenho conta'));
     box.append.apply(box, brand(subs[authMode]));
@@ -806,6 +809,25 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
       if (session && appStarted !== session.user.id) { appStarted = session.user.id; startApp(); }
     }
   }
+  var demo = false;
+  function demoBar() {
+    return h('div', { class: 'demobar' }, h('span', { text: 'Modo de teste: nada fica salvo.' }), h('button', { class: 'linkbtn', type: 'button', onclick: exitDemo }, 'Sair do teste'));
+  }
+  function startDemo() {
+    demo = true; resetState(); state.ready = true; state.tab = 'today';
+    var n = Date.now(), tk = todayKey();
+    seedExamples();
+    put({ id: newId(), title: 'Anotar minha primeira tarefa rápida', level: 'simples', cat: 'Pessoal', repeat: 'none', note: '', steps: [], area: '', goal: '', plan: tk, due: null, time: null, createdAt: n, lastSeen: n, done: false, example: true });
+    var m = { id: newId(), title: 'Ler a Bíblia', level: 'meta', cat: 'Pessoal', repeat: 'none', note: 'Ler os 66 livros, um de cada vez.', steps: [], area: '', goal: '', plan: null, due: null, time: null, createdAt: n, lastSeen: n, done: false, seq: true, example: true };
+    put(m);
+    ['Gênesis', 'Êxodo', 'Salmos'].forEach(function (t, i) { put({ id: newId(), title: t, level: 'simples', cat: 'Estudos', repeat: 'none', note: i === 0 ? 'Ler Gênesis completo' : '', steps: [], area: '', goal: m.id, plan: null, due: null, time: null, createdAt: n + i + 1, lastSeen: n, done: false, ord: (i + 1) * 10, example: true }); });
+    showScreen('app'); render(); window.scrollTo(0, 0);
+  }
+  function exitDemo() {
+    demo = false; resetState();
+    try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
+    showScreen('auth'); authMode = 'login'; renderAuth(); window.scrollTo(0, 0);
+  }
   function startApp() {
     showScreen('app'); state.ready = false; render(); loadAll();
   }
@@ -818,6 +840,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     }
     sb = window.supabase.createClient(SUPA_URL, SUPA_KEY);
     sb.auth.onAuthStateChange(function (event, s) {
+      if (demo) return;
       session = s;
       if (event === 'PASSWORD_RECOVERY') authMode = 'recovery';
       if (!s) { appStarted = null; resetState(); if (authMode === 'recovery') authMode = 'login'; showScreen('auth'); renderAuth(); return; }
@@ -825,6 +848,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
       if (appStarted !== s.user.id) { appStarted = s.user.id; setTimeout(startApp, 0); }
     });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+    if (/[?&]demo=1/.test(location.search)) startDemo();
   }
 
   /* ---------- avisos ---------- */
@@ -933,6 +957,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     } catch (e) { toast('Não consegui enviar o teste.'); }
   }
   function pushBlock() {
+    if (demo) return h('p', { class: 'hint', text: 'O aviso do dia precisa de uma conta. Crie a sua para ligar.' });
     var box = h('div', { class: 'field' }, h('span', { class: 'lab', text: 'Aviso do dia, mesmo com o celular bloqueado' }),
       h('p', { class: 'hint', text: 'Todo dia, no horário que você escolher, o Rumo avisa quantas atividades você tem para hoje. Se não houver nenhuma, lembra você de anotar a primeira.' }));
     if (!pushSupported()) { box.append(h('p', { class: 'hint', text: 'Este navegador não permite avisos com o app fechado. No iPhone, instale o Rumo na tela inicial (iOS 16.4 ou mais novo) e abra por lá.' })); return box; }
@@ -951,6 +976,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     tree = null;
     var ae = document.activeElement, aid = ae && ae.id && $('view').contains(ae) ? ae.id : null;
     var node = state.tab === 'today' ? viewToday() : state.tab === 'goals' ? (state.mapId ? viewMap() : viewGoals()) : state.tab === 'ideas' ? viewIdeas() : state.tab === 'more' ? viewMore() : viewTasks();
+    if (demo && node.prepend) node.prepend(demoBar());
     $('view').replaceChildren(node);
     renderTabs();
     $('today').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -1142,6 +1168,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
   function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function goTo(sub) { state.tab = 'more'; state.sub = sub; render(); window.scrollTo(0, 0); }
   function installBanner() {
+    if (demo) return null;
     var hide = false; try { hide = localStorage.getItem('rumo.installHint') === '1'; } catch (e) {}
     if (hide || isStandalone()) return null;
     return h('section', { class: 'panel' }, h('h2', { text: 'Instale o Rumo na tela inicial' }),
@@ -1700,6 +1727,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     if (!r.error) { fbList = r.data || []; if (state.tab === 'more' && state.sub === 'fb') render(); }
   }
   async function sendFeedback() {
+    if (demo) { toast('Crie uma conta para enviar feedback.'); return; }
     var msg = fbDraft.trim();
     if (msg.length < 3) { toast('Escreva um pouco mais para eu entender.'); return; }
     fbSending = true; render();
@@ -1709,6 +1737,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     fbDraft = ''; toast('Obrigado! Seu feedback foi enviado.'); loadFeedback(); render();
   }
   async function sendRating(n) {
+    if (demo) { toast('Crie uma conta para dar sua nota.'); return; }
     var S = state.settings; S.rating = { n: n, v: APP_VERSION }; persistSettings(); render();
     var r = await sb.from('feedback').insert({ user_id: session.user.id, email: session.user.email, kind: 'elogio', message: 'Nota: ' + n + '/5', app_version: APP_VERSION });
     if (r.error) toast('Nota guardada neste aparelho, mas não consegui enviar' + (r.error.code ? ' (código ' + r.error.code + ')' : '') + '.');
@@ -1926,6 +1955,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
 
   /* ---------- novidades, sobre e convite ---------- */
   var CHANGELOG = [
+    { v: 'Beta 1.7.1', d: '18/12/2026', items: ['Experimentar sem conta: na tela de entrada, o botão abre o Rumo com exemplos, sem login. Nada fica salvo e dá para sair do teste a qualquer momento.'] },
     { v: 'Beta 1.7', d: '18/12/2026', items: ['Hoje: Rápidas mostra só o que você marcou para hoje. Tudo mostra tudo, nesta ordem: rápidas, adiadas e atrasadas, tarefas e metas.', 'Tarefas: sem o bloco de metas. Ficou o filtro por categoria e um botão para ver só as tarefas adiadas.', 'Metas mais simples: toque em + Nova meta, escreva o título e a anotação e acrescente degraus com o +. Arraste pelos pontinhos para mudar a ordem. O primeiro degrau aparece em Tarefas e, ao concluir, o próximo entra.', 'Botão Voltar do celular: o Rumo pergunta antes de sair. Dentro de Mais e das metas, o Voltar volta uma tela por vez.'] },
     { v: 'Beta 1.6', d: '18/12/2026', items: ['Metas com mapa de degraus: monte a meta em etapas e subetapas (Bíblia, Gênesis, Salmos 1-50…). Um degrau de cada vez: ao concluir, o próximo entra e a barra de progresso anda. Dá para subir, descer e acrescentar degraus a qualquer momento.', 'Hoje: escolha entre Rápidas e Tudo.', 'Tarefas: filtro só por categoria.', 'Notas: título separado da anotação, todas as pastas dentro de um menu só e "Usar esta nota" como submenu.', 'Paleta de cores maior e cor personalizada nas categorias.', 'Aviso do dia no celular, mesmo bloqueado, com horário que você escolhe (em Aparência e perfil > Avisos).', 'Temas leves em datas especiais, como o Natal. Dá para desligar em Aparência e perfil.'] },
     { v: 'Beta 1.5', d: '18/12/2026', items: ['Hoje ficou mais leve: só as tarefas simples e as rotinas, com uma barra avisando o que mais é para hoje. Saudação maior e campo para anotar uma tarefa rápida.', 'Tarefas reúne tudo, com suas metas em andamento no topo.', 'Metas viram progresso: ligue tarefas a uma meta e veja a barra andar.', 'Ideias virou Notas: escreva rápido, organize em pastas recolhidas e mande para tarefa, meta ou Hoje.', 'Dê uma nota de 1 a 5 ao Rumo em Mais > Feedback.', 'Mais > Privacidade e dados: exportar tudo e apagar a conta.', 'Sobre: só a novidade atual aparece, as antigas ficam num menu.'] },
@@ -1938,6 +1968,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
   ];
   var NEXT = ['Lembrete no horário de cada tarefa com o app fechado', 'Ajustes na Aparência', 'Aplicativo na Play Store'];
   function maybeNews() {
+    if (demo) return;
     try {
       var seen = localStorage.getItem('rumo.seen');
       if (seen === APP_VERSION) return;
@@ -1976,6 +2007,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     } catch (e) { toast('Não consegui gerar o arquivo neste navegador.'); }
   }
   async function deleteAccount() {
+    if (demo) { exitDemo(); return; }
     var uid = session.user.id, r = await sb.rpc('delete_my_account'), msg = 'Conta apagada. Sentiremos sua falta.';
     if (r.error) {
       await sb.from('tasks').delete().eq('user_id', uid); await sb.from('settings').delete().eq('user_id', uid);
@@ -2020,15 +2052,15 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     var root = h('div', { class: 'view' });
     [['sum', 'Resumo', 'Sua semana e onde estão as pendências'], ['hist', 'Histórico', 'Concluídas por semana, mês e ano'],
      ['look', 'Aparência e perfil', 'Tema, cores, apelido, regras do semáforo e avisos'], ['install', 'Instalar no celular', 'Ícone do Rumo na tela inicial'],
-     ['fb', 'Feedback', 'Conte o que funcionou e dê uma nota'], ['priv', 'Privacidade e dados', 'Seus dados, exportar e apagar a conta'], ['about', 'Sobre o Rumo', 'O que é, novidades e próximos passos']].forEach(function (p) {
+     ['fb', 'Feedback', 'Conte o que funcionou e dê uma nota'], ['priv', 'Privacidade e dados', 'Seus dados, exportar e apagar a conta'], ['about', 'Sobre o Rumo', 'O que é, novidades e próximos passos']].filter(function (p) { return !(demo && (p[0] === 'fb' || p[0] === 'priv')); }).forEach(function (p) {
       root.append(h('button', { class: 'mrow', type: 'button', onclick: function () { goSub(p[0]); } }, h('span', null, h('b', { text: p[1] }), h('small', { text: p[2] })), h('span', { class: 'chev', 'aria-hidden': 'true', text: '›' })));
     });
     root.append(h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: shareApp }, 'Convidar amigos')));
     var hasEx = Array.from(state.tasks.values()).some(function (t) { return t.example; });
-    var acts = h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', onclick: function () { sb.auth.signOut(); } }, 'Sair'));
+    var acts = h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', onclick: function () { if (demo) exitDemo(); else sb.auth.signOut(); } }, demo ? 'Sair do teste' : 'Sair'));
     if (hasEx) acts.append(h('button', { class: 'btn danger', type: 'button', onclick: clearExamples }, 'Apagar tarefas de exemplo'));
     root.append(h('section', { class: 'panel' }, h('h2', { text: 'Conta' }),
-      h('p', { class: 'hint', text: 'Entrou como ' + (session ? session.user.email : '') + '. Suas tarefas ficam guardadas na sua conta e aparecem em qualquer aparelho em que você entrar. Rumo ' + APP_VERSION + '.' }), acts));
+      h('p', { class: 'hint', text: demo ? 'Modo de teste, sem conta. Nada fica salvo. Rumo ' + APP_VERSION + '.' : 'Entrou como ' + (session ? session.user.email : '') + '. Suas tarefas ficam guardadas na sua conta e aparecem em qualquer aparelho em que você entrar. Rumo ' + APP_VERSION + '.' }), acts));
     return root;
   }
   function viewAbout() {
