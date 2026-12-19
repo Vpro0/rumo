@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rumo</title>
 <meta name="description" content="Rumo: tarefas simples e metas de meses, com um semáforo que mostra o que você está deixando para trás.">
-<meta name="theme-color" content="#2250C4">
+<meta name="theme-color" content="#081426">
 <link rel="manifest" href="manifest.webmanifest">
-<script>try{var d=document.documentElement;if(localStorage.getItem('rumo.style')==='glass')d.dataset.style='glass';if(localStorage.getItem('rumo.simple')==='1')d.dataset.simple='1';}catch(e){}</script>
-<link rel="icon" href="icon-192.png">
+<script>try{var d=document.documentElement;var savedLook=localStorage.getItem('rumo.style');if(savedLook==='glass'||savedLook==='minimal')d.dataset.style='glass';else d.dataset.style='premium';var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=d.dataset.style==='glass'?'#F4F7FC':'#081426';if(localStorage.getItem('rumo.simple')==='1')d.dataset.simple='1';}catch(e){}</script>
+<link rel="icon" href="rumo-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
@@ -361,37 +361,6 @@ textarea { resize: vertical; min-height: 84px; }
 ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 6px; }
 
 /* ===== Tema Vidro ===== */
-:root[data-style="glass"] {
-  --page: radial-gradient(1100px 700px at 5% -10%, #D9D1FF 0%, transparent 60%), radial-gradient(900px 600px at 100% 8%, #C2F0F0 0%, transparent 55%), radial-gradient(900px 700px at 40% 112%, #FFD9E6 0%, transparent 60%), #EEF0FA;
-  --surface: rgba(255, 255, 255, 0.58); --line: rgba(255, 255, 255, 0.8); --field: rgba(255, 255, 255, 0.72);
-  --ink: #1D2540; --muted: #4D5876; --accent: #5B4BD6; --on-accent: #FFFFFF; --rest-bg: rgba(110, 120, 170, 0.16);
-  --grad: linear-gradient(135deg, #8B7CF8, #5B4BD6);
-  --glass-shadow: 0 8px 26px rgba(80, 70, 160, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --bar-bg: rgba(255, 255, 255, 0.62);
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-style="glass"]:not([data-theme="light"]) {
-    --page: radial-gradient(1100px 700px at 5% -10%, #43338C 0%, transparent 60%), radial-gradient(900px 600px at 100% 8%, #0F5A66 0%, transparent 55%), radial-gradient(900px 700px at 40% 112%, #6B2A57 0%, transparent 60%), #0D0F2B;
-    --surface: rgba(255, 255, 255, 0.09); --line: rgba(255, 255, 255, 0.18); --field: rgba(255, 255, 255, 0.08);
-    --ink: #EEF0FF; --muted: #AAB2D6; --accent: #A79BFF; --on-accent: #14123A; --rest-bg: rgba(255, 255, 255, 0.1);
-    --grad: linear-gradient(135deg, #B7ADFF, #8F81F5);
-    --glass-shadow: 0 8px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-    --bar-bg: rgba(22, 24, 60, 0.6);
-  }
-}
-:root[data-style="glass"][data-theme="dark"] {
-  --page: radial-gradient(1100px 700px at 5% -10%, #43338C 0%, transparent 60%), radial-gradient(900px 600px at 100% 8%, #0F5A66 0%, transparent 55%), radial-gradient(900px 700px at 40% 112%, #6B2A57 0%, transparent 60%), #0D0F2B;
-  --surface: rgba(255, 255, 255, 0.09); --line: rgba(255, 255, 255, 0.18); --field: rgba(255, 255, 255, 0.08);
-  --ink: #EEF0FF; --muted: #AAB2D6; --accent: #A79BFF; --on-accent: #14123A; --rest-bg: rgba(255, 255, 255, 0.1);
-  --grad: linear-gradient(135deg, #B7ADFF, #8F81F5);
-  --glass-shadow: 0 8px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  --bar-bg: rgba(22, 24, 60, 0.6);
-}
-:root[data-style="glass"][data-simple="1"] { --surface: rgba(255, 255, 255, 0.92); --bar-bg: rgba(255, 255, 255, 0.96); --field: #FFFFFF; }
-@media (prefers-color-scheme: dark) {
-  :root[data-style="glass"][data-simple="1"]:not([data-theme="light"]) { --surface: rgba(30, 32, 74, 0.94); --bar-bg: rgba(24, 26, 62, 0.97); --field: rgba(255, 255, 255, 0.1); }
-}
-:root[data-style="glass"][data-simple="1"][data-theme="dark"] { --surface: rgba(30, 32, 74, 0.94); --bar-bg: rgba(24, 26, 62, 0.97); --field: rgba(255, 255, 255, 0.1); }
 :root[data-simple="1"] * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 
 [data-style="glass"] .panel, [data-style="glass"] .sheet, [data-style="glass"] .auth-box {
@@ -428,15 +397,277 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
 [data-style="glass"] .x { background: var(--field); border: 1px solid var(--line); }
 [data-style="glass"] .fold, [data-style="glass"] .dlist { border-radius: 18px; box-shadow: var(--glass-shadow); }
 [data-style="glass"] .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); border-radius: 999px; }
+
+/* ===== RUMO 2.0 · identidade visual Premium + Minimalista ===== */
+:root:not([data-style="glass"]) {
+  --page: radial-gradient(900px 480px at 50% -220px, rgba(38,76,154,.42), transparent 70%), #081426;
+  --bg: #0B1729; --surface: #12223A; --ink: #F3F6FC; --muted: #A8B6CC;
+  --line: #263B59; --accent: #F2B84B; --on-accent: #171B26;
+  --ok: #63D69A; --ok-bg: #123B32; --ok-dot: #39C982;
+  --warn: #F4C76A; --warn-bg: #493817; --warn-dot: #E8AD43;
+  --late: #FF8E86; --late-bg: #4B2428; --late-dot: #F06C64;
+  --rest: #A8B6CC; --rest-bg: #22334B; --rest-dot: #6D819E;
+  --field: #0D1B30; --bar-bg: rgba(13,27,48,.94);
+  --grad: linear-gradient(135deg,#F6D27D,#D9972F);
+  color-scheme: dark;
+}
+:root[data-style="glass"] {
+  --page: #F4F7FC; --bg: #F4F7FC; --surface: #FFFFFF; --ink: #14243A; --muted: #607087;
+  --line: #DFE7F1; --accent: #2367D8; --on-accent: #FFFFFF;
+  --ok: #18794E; --ok-bg: #E5F5EC; --ok-dot: #2EAA70;
+  --warn: #94620D; --warn-bg: #FFF3D9; --warn-dot: #E7AD3D;
+  --late: #B83A35; --late-bg: #FCE9E7; --late-dot: #D85B53;
+  --rest: #617187; --rest-bg: #EDF1F6; --rest-dot: #AAB6C5;
+  --field: #FFFFFF; --bar-bg: rgba(255,255,255,.96);
+  --grad: linear-gradient(135deg,#3988F5,#205BCB);
+  --glass-shadow: 0 8px 24px rgba(27,54,91,.07);
+  color-scheme: light;
+}
+:root[data-style="glass"][data-theme="dark"] {
+  --page: #0E1726; --bg: #0E1726; --surface: #17263A; --ink: #F0F4FA; --muted: #A5B4C8;
+  --line: #2B3D55; --accent: #78A9FF; --on-accent: #07172E;
+  --ok: #72D9A2; --ok-bg: #15382F; --warn: #F2C66F; --warn-bg: #403316;
+  --late: #FF938A; --late-bg: #442426; --rest: #A5B4C8; --rest-bg: #25364B;
+  --field: #122137; --bar-bg: rgba(23,38,58,.97); --grad: linear-gradient(135deg,#78A9FF,#3E78D9);
+  color-scheme: dark;
+}
+:root:not([data-style="glass"]) .top h1 { color: #FFFFFF; }
+.top-brand { display:flex; align-items:center; gap:11px; min-width:0; }
+.logo-mark { position:relative; display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; flex:none; border-radius:14px; color:#FFFFFF; font:700 27px/1 var(--font-display); font-style:italic; letter-spacing:-.12em; padding-right:4px; background:linear-gradient(145deg,#1D4B91,#0D1B34 72%); border:1px solid rgba(120,165,235,.5); box-shadow:0 5px 18px rgba(0,0,0,.18); }
+.logo-mark::after { content:""; position:absolute; width:15px; height:15px; right:4px; top:5px; border-top:3px solid #F3B94F; border-right:3px solid #F3B94F; transform:rotate(8deg) skew(-12deg); border-radius:2px; }
+.logo-mark-large { width:66px; height:66px; border-radius:21px; font-size:43px; }
+.brand-lockup { display:flex; align-items:center; gap:14px; }
+.brand-copy { display:flex; flex-direction:column; gap:0; }
+.brand { font-size:2.55rem; line-height:1; letter-spacing:-.055em; }
+.brand-tagline { color:var(--muted); font-size:.76rem; letter-spacing:.035em; }
+.brand-dots { display:none; }
+.auth { position:relative; isolation:isolate; padding:28px 18px; min-height:100svh; }
+.auth::before { content:""; position:fixed; z-index:-1; inset:0; pointer-events:none; background:radial-gradient(ellipse at 50% 0%,rgba(40,88,164,.24),transparent 52%); }
+:root:not([data-style="glass"]) .auth::before { background:radial-gradient(ellipse at 50% 0%,rgba(38,82,157,.38),transparent 55%),linear-gradient(180deg,#081426,#0D1B30); }
+.auth-box { gap:18px; }
+:root:not([data-style="glass"]) .auth-box { background:rgba(17,34,57,.9); border:1px solid #2A4161; border-radius:26px; padding:28px 24px; box-shadow:0 24px 70px rgba(0,0,0,.28); }
+:root[data-style="glass"] .auth-box { background:var(--surface); border:1px solid var(--line); border-radius:24px; padding:26px 22px; box-shadow:0 18px 48px rgba(27,54,91,.1); }
+.auth-lead { max-width:34ch; line-height:1.55; }
+.auth h2 { font-size:1.3rem; letter-spacing:-.02em; }
+.auth .field { gap:7px; }
+.auth input { min-height:48px; border-radius:13px; }
+.auth .btn.primary { min-height:50px; font-weight:700; letter-spacing:.01em; }
+:root:not([data-style="glass"]) .auth .btn.primary { background:var(--grad); border-color:#E4A63C; color:#1D2430; }
+:root:not([data-style="glass"]) .linkbtn { color:#F3C66D; }
+:root[data-style="glass"] .linkbtn { color:var(--accent); }
+.panel, .sheet { border-radius:18px; }
+.card, .tile, .idea, .mrow { border-radius:16px; }
+.btn { border-radius:12px; min-height:44px; }
+.btn.primary { font-weight:650; }
+:root:not([data-style="glass"]) .btn.primary { background:var(--grad); border-color:#DCA13A; color:#1B2230; }
+:root:not([data-style="glass"]) .tabs { background:rgba(13,27,48,.96); border-top:1px solid #263B59; box-shadow:0 -8px 28px rgba(0,0,0,.16); }
+:root:not([data-style="glass"]) .tab[aria-current="page"] { color:#F4C66C; background:rgba(242,184,75,.1); }
+:root[data-style="glass"] .tabs { background:var(--bar-bg); border:1px solid var(--line); box-shadow:0 8px 28px rgba(8,20,38,.16); }
+:root[data-style="glass"] .tab[aria-current="page"] { color:var(--accent); background:color-mix(in srgb, var(--accent) 14%, transparent); }
+:root:not([data-style="glass"]) .chip[aria-pressed="true"] { background:var(--grad); color:#1B2230; border-color:#DCA13A; }
+:root[data-style="glass"] .chip[aria-pressed="true"] { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+:root:not([data-style="glass"]) .tile[aria-pressed="true"] { border-color:#DCA13A; box-shadow:0 0 0 1px rgba(242,184,75,.24); }
+:root:not([data-style="glass"]) .bar > span { background:linear-gradient(90deg,#E8B34C,#F6D27D); }
+:root[data-style="glass"] .bar > span { background:linear-gradient(90deg,#3988F5,#205BCB); }
+.look-panel .chips { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.look-chip { min-height:48px; font-weight:650; }
+:root:not([data-style="glass"]) .look-chip[aria-pressed="true"] { background:var(--grad); color:#1B2230; }
+:root[data-style="glass"] .look-chip[aria-pressed="true"] { background:var(--accent); color:var(--on-accent); }
+@media (max-width:380px) { .brand { font-size:2.15rem; } .logo-mark-large { width:58px; height:58px; } .auth-box { padding:20px 16px; } }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
+
+
+/* ===== 1.8: Minimalista segue o escuro do celular; logo; aviso de salvamento ===== */
+@media (prefers-color-scheme: dark) {
+  :root[data-style="glass"]:not([data-theme="light"]) {
+    --page: #0E1726; --bg: #0E1726; --surface: #17263A; --ink: #F0F4FA; --muted: #A5B4C8;
+    --line: #2B3D55; --accent: #78A9FF; --on-accent: #07172E;
+    --ok: #72D9A2; --ok-bg: #15382F; --ok-dot: #3DC579; --warn: #F2C66F; --warn-bg: #403316; --warn-dot: #E3A41B;
+    --late: #FF938A; --late-bg: #442426; --late-dot: #EB5F54; --rest: #A5B4C8; --rest-bg: #25364B; --rest-dot: #6C7D8B;
+    --field: #122137; --bar-bg: rgba(23,38,58,.97); --grad: linear-gradient(135deg,#78A9FF,#3E78D9);
+    --glass-shadow: 0 8px 24px rgba(0,0,0,.28);
+    color-scheme: dark;
+  }
+}
+:root[data-style="glass"][data-theme="dark"] { --glass-shadow: 0 8px 24px rgba(0,0,0,.28); --ok-dot: #3DC579; --warn-dot: #E3A41B; --late-dot: #EB5F54; --rest-dot: #6C7D8B; }
+[data-style="glass"] .panel, [data-style="glass"] .sheet, [data-style="glass"] .auth-box, [data-style="glass"] .tabs { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.logo-mark { background: none; border: 0; padding: 0; border-radius: 23%; overflow: hidden; font-size: 0; letter-spacing: 0; box-shadow: 0 5px 16px rgba(0, 0, 0, 0.22); }
+.logo-mark::after { display: none; }
+.logo-mark svg { width: 100%; height: 100%; display: block; }
+.syncst { display: inline-flex; align-items: center; margin-top: 4px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 2px 10px; font: inherit; font-size: 0.78rem; min-height: 26px; text-align: left; }
+.syncst[data-s="err"] { color: var(--warn); background: var(--warn-bg); border-color: transparent; }
+.syncst[data-s="busy"] { opacity: 0; animation: syncin 0.2s 0.9s forwards; }
+@keyframes syncin { to { opacity: 1; } }
+
+
+/* ===== RUMO 2.0 — refinamento visual (CSS only) ===== */
+/* O símbolo anterior usava um desenho que podia ser lido como B.
+   Escondemos apenas o SVG visual e mostramos um R tipográfico claro. */
+.logo-mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #24569B 0%, #102744 58%, #09182B 100%);
+  border: 1px solid rgba(154, 190, 239, .42);
+  box-shadow: 0 7px 18px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255,255,255,.13);
+  color: #F8FAFF;
+  font-size: 0;
+  padding: 0;
+}
+.logo-mark svg { display: none !important; }
+.logo-mark::before {
+  content: "R";
+  display: block;
+  color: #F8FAFF;
+  font-family: var(--font-display, system-ui), sans-serif;
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: -.09em;
+  transform: translate(-1px, -1px);
+  text-shadow: 0 1px 2px rgba(0,0,0,.18);
+}
+.logo-mark::after {
+  content: "";
+  display: block;
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  right: 7px;
+  top: 7px;
+  border-top: 2.5px solid #F4C66C;
+  border-right: 2.5px solid #F4C66C;
+  border-radius: 1px;
+  transform: rotate(8deg);
+}
+.logo-mark-large {
+  width: 70px;
+  height: 70px;
+  border-radius: 22px;
+}
+.logo-mark-large::before { font-size: 47px; }
+.logo-mark-large::after { width: 14px; height: 14px; right: 11px; top: 10px; border-width: 3px; }
+
+/* Premium: contraste mais controlado, superfícies profundas e dourado só nos destaques. */
+:root:not([data-style="glass"]) {
+  --page: #081426;
+  --bg: #0D1B2E;
+  --surface: #13243A;
+  --ink: #F1F5FB;
+  --muted: #A8B7CA;
+  --line: #2B405D;
+  --accent: #E8B95F;
+  --on-accent: #172238;
+  --grad: linear-gradient(135deg, #F4D58A, #DDA342);
+}
+:root:not([data-style="glass"]) body {
+  background: radial-gradient(ellipse at 50% -12%, rgba(44, 86, 145, .28), transparent 48%), var(--page);
+}
+:root:not([data-style="glass"]) .top { padding-top: 22px; padding-bottom: 16px; }
+:root:not([data-style="glass"]) .top h1 { color: #F7F9FD; }
+:root:not([data-style="glass"]) .panel,
+:root:not([data-style="glass"]) .sheet,
+:root:not([data-style="glass"]) .card,
+:root:not([data-style="glass"]) .tile,
+:root:not([data-style="glass"]) .idea,
+:root:not([data-style="glass"]) .mrow {
+  background: #13243A;
+  border-color: #2B405D;
+  box-shadow: 0 10px 28px rgba(0,0,0,.14);
+}
+:root:not([data-style="glass"]) input,
+:root:not([data-style="glass"]) select,
+:root:not([data-style="glass"]) textarea {
+  background: #0D1B2E;
+  border-color: #344B69;
+  color: #F1F5FB;
+}
+:root:not([data-style="glass"]) .btn.primary,
+:root:not([data-style="glass"]) .look-chip[aria-pressed="true"] {
+  background: linear-gradient(135deg, #F4D58A, #DDA342);
+  border-color: #F0C66F;
+  color: #18243A;
+  box-shadow: 0 5px 14px rgba(221,163,66,.16);
+}
+:root:not([data-style="glass"]) .tabs { background: rgba(9, 22, 40, .97); border-color: #2B405D; }
+:root:not([data-style="glass"]) .tab[aria-current="page"] { color: #F4C66C; }
+
+/* Minimalista: claro, arejado e azul; sem transparências pesadas. */
+:root[data-style="glass"] {
+  --page: #F4F7FC;
+  --bg: #F4F7FC;
+  --surface: #FFFFFF;
+  --ink: #17263B;
+  --muted: #64748B;
+  --line: #E1E8F0;
+  --accent: #2864C5;
+  --on-accent: #FFFFFF;
+  --field: #FFFFFF;
+  --bar-bg: rgba(255,255,255,.98);
+  --grad: linear-gradient(135deg, #3979DC, #245BB8);
+}
+:root[data-style="glass"] body { background: var(--page); }
+:root[data-style="glass"] .panel,
+:root[data-style="glass"] .sheet,
+:root[data-style="glass"] .card,
+:root[data-style="glass"] .tile,
+:root[data-style="glass"] .idea,
+:root[data-style="glass"] .mrow {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: var(--glass-shadow, 0 5px 18px rgba(28, 54, 91, .055));
+}
+:root[data-style="glass"] .btn.primary,
+:root[data-style="glass"] .look-chip[aria-pressed="true"] {
+  background: linear-gradient(135deg, #3979DC, #245BB8);
+  border-color: #245BB8;
+  color: #FFFFFF;
+}
+:root[data-style="glass"] .logo-mark {
+  background: linear-gradient(145deg, #3979DC, #173F7C);
+  border-color: rgba(37, 91, 184, .24);
+  box-shadow: 0 5px 14px rgba(37, 91, 184, .18);
+}
+:root[data-style="glass"] .logo-mark::after { border-color: #DCA342; }
+:root[data-style="glass"] .tabs { background: var(--bar-bg); border-color: var(--line); }
+
+/* Espaçamento, leitura e toque em telas pequenas. */
+.auth { display: flex; flex-direction: column; justify-content: center; }
+.auth-box { width: min(100%, 440px); margin-inline: auto; }
+.brand-lockup { gap: 15px; }
+.brand { font-weight: 700; }
+.btn, .chip, .tab, .linkbtn { -webkit-tap-highlight-color: transparent; }
+.btn { min-height: 46px; }
+.panel, .sheet { overflow-wrap: anywhere; }
+@media (max-width: 420px) {
+  body { padding-left: max(13px, env(safe-area-inset-left, 0px)); padding-right: max(13px, env(safe-area-inset-right, 0px)); }
+  .top { gap: 8px; }
+  .top .btn { padding-inline: 10px; }
+  .logo-mark-large { width: 62px; height: 62px; border-radius: 19px; }
+  .logo-mark-large::before { font-size: 42px; }
+  .brand { font-size: 2.25rem; }
+}
+
 </style>
 </head>
 <body>
 
 <div class="wrap" id="appwrap" hidden>
   <header class="top">
-    <div>
-      <h1>Rumo</h1>
-      <div class="date" id="today"></div>
+    <div class="top-brand">
+      <span class="logo-mark" aria-hidden="true">R</span>
+      <div>
+        <h1>Rumo</h1>
+        <div class="date" id="today"></div>
+        <button class="syncst" id="sync" type="button" hidden></button>
+      </div>
     </div>
     <button class="btn primary" id="btnNew" type="button">+ Nova tarefa</button>
   </header>
@@ -467,7 +698,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
   var PERIOD = { daily: DAY, weekly: 7 * DAY, monthly: 30 * DAY };
   var STATUS = { ok: 'Em andamento', warn: 'Atenção', late: 'Atrasada', rest: 'Feita', done: 'Concluída' };
   var GROUPS = [['late', 'Atrasadas'], ['warn', 'Pedem atenção'], ['ok', 'Em andamento'], ['rest', 'Feitas no período'], ['done', 'Concluídas']];
-  var APP_VERSION = 'Beta 1.7.1';
+  var APP_VERSION = 'Beta 1.8';
   // Cole aqui os dois valores do seu projeto no Supabase (veja o GUIA.md, passo 3).
   var SUPA_URL = 'https://odonvgdqffxojrpscqlv.supabase.co';
   var SUPA_KEY = 'sb_publishable_C1nQ1t3fEXswf9EzystI9w_XX3noLh9';
@@ -478,7 +709,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     tab: 'today', filter: 'all', level: 'all', cat: 'all',
     openId: null, ready: false, slow: false, area: 'all', manage: false, delArea: null, ideas: new Map(), sub: null, ideaType: 'all', showArch: false, delIdea: null, fold: {}, delTask: null, mapId: null, mapSel: null, mapC: {}, mapDel: null, nfOpen: false, lastFolder: '', delAcct: false, delFolder: null, filtersOpen: false, hs: 'w', wipe: false
   };
-  var sb = null, session = null, chain = new Map(), lastFocus = null, toastTimer = null, appStarted = null;
+  var sb = null, session = null, lastFocus = null, toastTimer = null, appStarted = null;
   var authMode = /type=recovery/.test(location.hash) ? 'recovery' : 'login';
   var fbList = null, fbDraft = '', fbKind = 'ideia', fbSending = false;
 
@@ -523,7 +754,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     var t = $('toast');
     t.textContent = msg; t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.hidden = true; }, 3200);
+    toastTimer = setTimeout(function () { t.hidden = true; }, Math.max(3200, msg.length * 60));
   }
 
   /* ---------- datas, prazos e menus ---------- */
@@ -664,31 +895,92 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
   }
 
   /* ---------- salvar e carregar (Supabase) ---------- */
-  function enqueue(key, fn) {
-    var prev = chain.get(key) || Promise.resolve();
-    var next = prev.then(fn).then(function (r) { if (r && r.error) throw r.error; }).catch(onWriteError);
-    chain.set(key, next);
-    return next;
+  // Fila de gravações. Cada item guarda o dono (uid) e uma cópia dos dados no momento da alteração.
+  // A fila também fica no aparelho (localStorage), então não se perde se a internet cair ou o app fechar.
+  var sync = { uid: null, q: new Map(), running: false, err: false, retryMs: 0, timer: null, seq: 0, writes: 0, dead: false };
+  function qKey(uid) { return 'rumo.q.' + uid; }
+  function qSave() {
+    if (!sync.uid) return;
+    try { var a = Array.from(sync.q.values()); if (a.length) localStorage.setItem(qKey(sync.uid), JSON.stringify(a)); else localStorage.removeItem(qKey(sync.uid)); } catch (e) {}
   }
-  function onWriteError(err) { console.error('Rumo: erro ao salvar', err); toast('Não consegui salvar agora' + (err && err.code ? ' (' + err.code + ')' : '') + '. Confira a internet e tente de novo.'); }
+  function qLoad(uid) {
+    try { JSON.parse(localStorage.getItem(qKey(uid)) || '[]').forEach(function (op) { if (op && op.k && op.uid === uid && op.type) sync.q.set(op.k, op); }); } catch (e) {}
+  }
+  function syncReset(uid) {
+    clearTimeout(sync.timer);
+    sync.uid = uid; sync.q = new Map(); sync.running = false; sync.err = false; sync.retryMs = 0; sync.seq++; sync.dead = false;
+    if (uid) qLoad(uid);
+    renderSync();
+  }
+  function renderSync() {
+    var el = $('sync'); if (!el) return;
+    var n = sync.q.size;
+    if (!n && !sync.err) { el.hidden = true; return; }
+    el.hidden = false; el.dataset.s = sync.err ? 'err' : 'busy';
+    el.textContent = sync.err ? 'Sem conexão · ' + n + (n === 1 ? ' alteração aguardando' : ' alterações aguardando') + ' · tocar para tentar' : 'Salvando…';
+  }
+  function enqueue(op) {
+    if (!sb || !session || sync.dead) return;
+    if (sync.uid !== session.user.id) syncReset(session.user.id);
+    op.uid = session.user.id; op.ts = Date.now();
+    sync.q.set(op.k, op); sync.writes++; qSave(); renderSync(); flushSoon(0);
+  }
+  function flushSoon(ms) { clearTimeout(sync.timer); sync.timer = setTimeout(flush, ms); }
+  function runOp(op) {
+    var when = new Date(op.ts).toISOString();
+    if (op.type === 'up') return sb.from('tasks').upsert({ user_id: op.uid, id: op.id, data: op.data, updated_at: when });
+    if (op.type === 'del') return sb.from('tasks').delete().eq('user_id', op.uid).eq('id', op.id);
+    return sb.from('settings').upsert({ user_id: op.uid, data: op.data, updated_at: when });
+  }
+  function retryable(err) {
+    var m = String((err && err.message) || ''), c = err && err.code, st = err && err.__status;
+    if (/fetch|network|timeout|load failed|offline|abort/i.test(m)) return true;
+    if (st >= 500 || st === 401 || st === 408 || st === 429) return true;
+    if (c === 'PGRST301' || /jwt/i.test(m)) return true;
+    return !c && !st;
+  }
+  async function flush() {
+    if (sync.running || !sb || !session || !sync.uid || sync.uid !== session.user.id) return;
+    sync.running = true; renderSync();
+    var uid = sync.uid, failed = false, op = null;
+    function same() { return session && session.user.id === uid && sync.uid === uid; }
+    try {
+      for (;;) {
+        if (!same()) break;
+        op = sync.q.values().next().value; if (!op) break;
+        var r = await runOp(op);
+        if (!same()) break;
+        if (r && r.error) { r.error.__status = r.status; throw r.error; }
+        if (sync.q.get(op.k) === op) { sync.q.delete(op.k); qSave(); }
+        sync.retryMs = 0; sync.err = false; op = null;
+      }
+    } catch (e) {
+      if (retryable(e)) { failed = true; sync.err = true; sync.retryMs = Math.min(300000, (sync.retryMs || 2000) * 2); }
+      else {
+        console.error('Rumo: gravação recusada', e);
+        if (op && sync.q.get(op.k) === op) { sync.q.delete(op.k); qSave(); }
+        toast('O servidor recusou uma alteração' + (e && e.code ? ' (código ' + e.code + ')' : '') + '. Se continuar, me avise em Feedback.');
+      }
+    }
+    sync.running = false; renderSync();
+    if (failed) flushSoon(sync.retryMs);
+    else if (sync.q.size && same()) flushSoon(0);
+  }
+  function snap(x) { return JSON.parse(JSON.stringify(x)); }
   function persistTask(t) {
     tree = null;
     if (!sb || !session) return;
-    enqueue('t:' + t.id, function () {
-      return sb.from('tasks').upsert({ user_id: session.user.id, id: t.id, data: t, updated_at: new Date().toISOString() });
-    });
+    enqueue({ k: 't:' + t.id, type: 'up', id: t.id, data: snap(t) });
   }
   function removeTask(id) {
     tree = null;
     state.tasks.delete(id);
     if (!sb || !session) return;
-    enqueue('t:' + id, function () { return sb.from('tasks').delete().eq('user_id', session.user.id).eq('id', id); });
+    enqueue({ k: 't:' + id, type: 'del', id: id });
   }
   function persistSettings() {
     if (!sb || !session) return;
-    enqueue('s', function () {
-      return sb.from('settings').upsert({ user_id: session.user.id, data: state.settings, updated_at: new Date().toISOString() });
-    });
+    enqueue({ k: 's', type: 'set', id: 's', data: snap(state.settings) });
   }
   function put(t) { state.tasks.set(t.id, t); persistTask(t); }
   function bump(n) {
@@ -699,26 +991,71 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     while (keys.length > 120) delete m[keys.shift()];
     persistSettings();
   }
+  function applyPending() {
+    sync.q.forEach(function (op) {
+      if (op.uid !== sync.uid) return;
+      if (op.type === 'up') { var v = Object.assign({}, op.data); v.id = op.id; (v.idea ? state.ideas : state.tasks).set(op.id, v); }
+      else if (op.type === 'del') { state.tasks.delete(op.id); state.ideas.delete(op.id); }
+      else if (op.type === 'set') state.settings = Object.assign(defaults(), op.data);
+    });
+  }
+  async function fetchAll(uid, seq) {
+    var rt = await sb.from('tasks').select('id,data');
+    var rs = await sb.from('settings').select('data').maybeSingle();
+    if (!session || session.user.id !== uid || seq !== sync.seq) return null;   // resposta antiga: ignora
+    if (rt.error) throw rt.error;
+    if (rs.error) throw rs.error;                                               // sem isso, configurações viravam as padrão e eram gravadas por cima
+    var tasks = new Map(), ideas = new Map();
+    (rt.data || []).forEach(function (row) { var v = Object.assign({}, row.data); v.id = row.id; (v.idea ? ideas : tasks).set(row.id, v); });
+    return { tasks: tasks, ideas: ideas, settings: Object.assign(defaults(), (rs && rs.data && rs.data.data) || {}) };
+  }
   async function loadAll() {
-    var timer = setTimeout(function () { if (!state.ready) { state.slow = true; render(); } }, 10000);
+    var uid = session && session.user.id, seq = sync.seq;
+    var timer = setTimeout(function () { if (!state.ready && seq === sync.seq) { state.slow = true; render(); } }, 10000);
     try {
-      var rt = await sb.from('tasks').select('id,data');
-      var rs = await sb.from('settings').select('data').maybeSingle();
-      if (rt.error) throw rt.error;
-      state.tasks = new Map(); state.ideas = new Map();
-      (rt.data || []).forEach(function (row) { var v = Object.assign({}, row.data); v.id = row.id; (v.idea ? state.ideas : state.tasks).set(row.id, v); });
-      state.settings = Object.assign(defaults(), (rs && rs.data && rs.data.data) || {});
+      if (sync.q.size) await flush();                  // primeiro envia o que ficou pendente de antes
+      if (!session || session.user.id !== uid || seq !== sync.seq) return;
+      var d = await fetchAll(uid, seq); if (!d) return;
+      state.tasks = d.tasks; state.ideas = d.ideas; state.settings = d.settings;
+      applyPending();                                  // o que ainda não subiu continua valendo na tela
       state.ready = true; state.slow = false;
       housekeeping();
       render(); afterLoad();
     } catch (e) {
-      state.slow = true; render(); toast('Não consegui carregar suas tarefas. Confira a internet e abra de novo.');
+      if (seq === sync.seq) { state.slow = true; render(); toast('Não consegui carregar suas tarefas. Confira a internet e abra de novo.'); }
+    } finally { clearTimeout(timer); }
+  }
+  var hiddenAt = 0, refreshing = false;
+  async function refreshFromServer() {
+    if (refreshing || !state.ready || !session || sync.q.size || sync.running || !$('scrim').hidden) return;
+    refreshing = true;
+    var uid = session.user.id, seq = sync.seq, w = sync.writes;
+    try {
+      var d = await fetchAll(uid, seq);
+      if (!d || sync.writes !== w || sync.q.size || sync.running || !$('scrim').hidden) return;   // você mexeu enquanto buscava: não sobrescreve
+      state.tasks = d.tasks; state.ideas = d.ideas; state.settings = d.settings; tree = null; render();
+    } catch (e) {} finally { refreshing = false; }
+  }
+  function confirmDlg(title, text, okLabel, onOk) {
+    var box = h('div', { class: 'exitdlg', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': title });
+    function close() { box.remove(); }
+    var back = h('button', { class: 'btn primary', type: 'button', onclick: close }, 'Voltar');
+    box.append(h('div', null, h('h2', { text: title }), h('p', { text: text }),
+      h('div', { class: 'actions' }, back, h('button', { class: 'btn', type: 'button', onclick: function () { close(); onOk(); } }, okLabel))));
+    document.body.append(box); back.focus();
+  }
+  async function safeSignOut() {
+    if (sync.q.size) { toast('Enviando suas alterações…'); await flush(); }
+    if (sync.q.size) {
+      var n = sync.q.size;
+      confirmDlg('Há alterações sem enviar', n + (n === 1 ? ' alteração ainda não foi enviada' : ' alterações ainda não foram enviadas') + ' para a nuvem, por falta de conexão. Se sair agora, ' + (n === 1 ? 'ela fica' : 'elas ficam') + ' guardada' + (n === 1 ? '' : 's') + ' neste aparelho e seguem quando você entrar de novo com esta conta.', 'Sair mesmo assim', function () { sb.auth.signOut(); });
+      return;
     }
-    clearTimeout(timer);
+    sb.auth.signOut();
   }
   function resetState() {
     state.tasks = new Map(); state.settings = defaults(); state.ready = false; state.slow = false;
-    state.ideas = new Map(); state.mapId = null; state.sub = null; state.openId = null; state.tab = 'today'; state.area = 'all'; state.manage = false; state.delArea = null; fbList = null; fbDraft = '';
+    state.ideas = new Map(); state.mapId = null; state.sub = null; state.openId = null; state.tab = 'today'; state.area = 'all'; state.manage = false; state.delArea = null; state.delAcct = false; state.delTask = null; state.wipe = false; fbList = null; fbDraft = '';
     if (!$('scrim').hidden) { $('scrim').hidden = true; document.documentElement.classList.remove('lock'); $('sheet').replaceChildren(); }
   }
 
@@ -739,10 +1076,19 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     if (/fetch|network|failed/i.test(m)) return 'Sem conexão. Confira a internet.';
     return 'Não deu certo. Tente de novo.';
   }
+  function logoSvg(x) {
+    return '<svg viewBox="16 16 480 480" aria-hidden="true" focusable="false"><defs><linearGradient id="lb' + x + '" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1D4B91"/><stop offset="1" stop-color="#081426"/></linearGradient><linearGradient id="lg' + x + '" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F8D98A"/><stop offset="1" stop-color="#D9972F"/></linearGradient></defs>'
+      + '<rect x="16" y="16" width="480" height="480" rx="112" fill="url(#lb' + x + ')"/><rect x="17" y="17" width="478" height="478" rx="111" fill="none" stroke="#6E9BD5" stroke-opacity=".55" stroke-width="3"/>'
+      + '<path d="M130 351 196 133h122c58 0 85 26 72 70-9 29-33 47-68 53 33 10 44 35 32 68-15 42-52 65-108 65H130Zm100-52h41c17 0 29-7 34-21 5-15-2-23-20-23h-41l-14 44Zm31-95h34c15 0 25-6 29-18 4-12-2-18-17-18h-34l-12 36Z" fill="#F7FAFF"/>'
+      + '<path d="M250 376c73-6 131-39 188-101" fill="none" stroke="url(#lg' + x + ')" stroke-width="18" stroke-linecap="round"/><path d="m412 270 36-8-7 37" fill="none" stroke="url(#lg' + x + ')" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
   function brand(sub) {
     var sn = seasonBanner(true);
-    return [sn, h('div', { class: 'brand-dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
-      h('h1', { class: 'brand', text: 'Rumo' }), h('p', { class: 'lead', text: sub })].filter(Boolean);
+    return [sn, h('div', { class: 'brand-lockup' },
+      (function () { var lm = h('span', { class: 'logo-mark logo-mark-large', 'aria-hidden': 'true' }); lm.innerHTML = logoSvg('a'); return lm; })(),
+      h('div', { class: 'brand-copy' }, h('h1', { class: 'brand', text: 'Rumo' }),
+        h('span', { class: 'brand-tagline', text: 'Planeje. Conquiste. Evolua.' }))),
+      h('p', { class: 'lead auth-lead', text: sub })].filter(Boolean);
   }
   function renderAuth(info) {
     var box = h('div', { class: 'auth-box' });
@@ -775,9 +1121,9 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     var links = h('div', { class: 'auth-links' });
     if (authMode === 'login') links.append(
       h('button', { class: 'linkbtn', type: 'button', onclick: function () { authMode = 'signup'; renderAuth(); } }, 'Criar conta'),
-      h('button', { class: 'linkbtn', type: 'button', onclick: startDemo }, 'Experimentar sem conta'),
       h('button', { class: 'linkbtn', type: 'button', onclick: function () { authMode = 'reset'; renderAuth(); } }, 'Esqueci a senha'));
     else if (!isRec) links.append(h('button', { class: 'linkbtn', type: 'button', onclick: function () { authMode = 'login'; renderAuth(); } }, 'Já tenho conta'));
+    if (DEMO_ENABLED && authMode === 'login') links.append(h('button', { class: 'linkbtn', type: 'button', onclick: startDemo }, 'Experimentar sem conta'));
     box.append.apply(box, brand(subs[authMode]));
     box.append(h('h2', { text: titles[authMode] }), f, links, h('p', { class: 'hint', text: 'Rumo ' + APP_VERSION + ' · versão de teste' }));
     $('auth').replaceChildren(box);
@@ -806,10 +1152,10 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     } else if (authMode === 'recovery') {
       authMode = 'login'; history.replaceState(null, '', location.pathname);
       toast('Senha alterada.');
-      if (session && appStarted !== session.user.id) { appStarted = session.user.id; startApp(); }
+      if (session && appStarted !== session.user.id) { appStarted = session.user.id; syncReset(session.user.id); resetState(); startApp(); }
     }
   }
-  var demo = false;
+  var demo = false, DEMO_ENABLED = false;   // modo de teste sem cadastro desligado nesta versão
   function demoBar() {
     return h('div', { class: 'demobar' }, h('span', { text: 'Modo de teste: nada fica salvo.' }), h('button', { class: 'linkbtn', type: 'button', onclick: exitDemo }, 'Sair do teste'));
   }
@@ -843,12 +1189,12 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
       if (demo) return;
       session = s;
       if (event === 'PASSWORD_RECOVERY') authMode = 'recovery';
-      if (!s) { appStarted = null; resetState(); if (authMode === 'recovery') authMode = 'login'; showScreen('auth'); renderAuth(); return; }
+      if (!s) { appStarted = null; syncReset(null); resetState(); if (authMode === 'recovery') authMode = 'login'; showScreen('auth'); renderAuth(); return; }
       if (authMode === 'recovery') { showScreen('auth'); renderAuth(); return; }
-      if (appStarted !== s.user.id) { appStarted = s.user.id; setTimeout(startApp, 0); }
+      if (appStarted !== s.user.id) { appStarted = s.user.id; syncReset(s.user.id); resetState(); setTimeout(startApp, 0); }
     });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
-    if (/[?&]demo=1/.test(location.search)) startDemo();
+    if (DEMO_ENABLED && /[?&]demo=1/.test(location.search)) startDemo();
   }
 
   /* ---------- avisos ---------- */
@@ -1026,7 +1372,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     var main = h('button', { class: 'dmain', type: 'button', onclick: function () { openTask(t.id); } },
       h('span', { class: 'dt', text: t.title }), h('span', { class: 'ds', text: sub + ' · ' + catOf(t) }));
     var armed = state.delTask === t.id, del;
-    if (armed) del = h('button', { class: 'btn small danger', type: 'button', onclick: function () { state.delTask = null; removeTask(t.id); render(); toast('Tarefa apagada.'); } }, 'Confirmar');
+    if (armed) del = h('button', { class: 'btn small danger', type: 'button', onclick: function () { state.delTask = null; deleteTask(t); } }, 'Confirmar');
     else { del = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Apagar: ' + t.title, onclick: function () { state.delTask = t.id; render(); } }); del.innerHTML = TRASH; }
     return h('div', { class: 'drow' }, cb, main, del);
   }
@@ -1411,6 +1757,28 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     ids.forEach(function (id) { removeTask(id); });
     state.mapId = null; closeSheet(); render(); toast('Meta apagada.');
   }
+  function descendants(t) {
+    var out = [], k = ensureTree().kids;
+    (function w(x) { (k.get(x.id) || []).forEach(function (c) { out.push(c); w(c); }); })(t);
+    return out;
+  }
+  function deleteTask(t) {
+    var n = descendants(t).length;
+    if (!n) { removeTask(t.id); closeSheet(); state.mapSel = null; render(); toast(t.level === 'meta' ? 'Meta apagada.' : 'Apagado.'); return; }
+    var all = descendants(t), what = t.level === 'meta' ? 'meta' : 'item';
+    var sheet = $('sheet'); sheet.setAttribute('aria-label', 'Apagar ' + what);
+    if ($('scrim').hidden) showSheet();
+    sheet.replaceChildren(
+      h('div', { class: 'sheet-head' }, h('h2', { text: 'Apagar "' + t.title + '"?' }), h('button', { class: 'x', type: 'button', 'aria-label': 'Fechar', onclick: closeSheet }, '×')),
+      h('p', { class: 'hint', text: 'Tem ' + n + (n === 1 ? ' degrau ligado' : ' degraus ligados') + '. O que fazer com ' + (n === 1 ? 'ele' : 'eles') + '?' }),
+      h('div', { class: 'opt-list' },
+        h('button', { class: 'btn danger', type: 'button', onclick: function () { all.forEach(function (x) { removeTask(x.id); }); removeTask(t.id); closeSheet(); state.mapSel = null; state.mapId = state.mapId === t.id ? null : state.mapId; render(); toast((n + 1) + ' itens apagados.'); } }, 'Apagar tudo (' + (n + 1) + ' itens)'),
+        h('button', { class: 'btn', type: 'button', onclick: function () {
+          kidsOf(t.id).slice().forEach(function (c) { c.goal = t.goal || ''; persistTask(c); });
+          removeTask(t.id); closeSheet(); state.mapSel = null; state.mapId = state.mapId === t.id ? null : state.mapId; render(); toast('Apagado. Os degraus continuam como tarefas.');
+        } }, 'Apagar só este e manter os degraus'),
+        h('button', { class: 'btn', type: 'button', onclick: closeSheet }, 'Cancelar')));
+  }
   function openStepForm(n, parentId) {
     var edit = !!n, pid = edit ? n.goal : parentId, par = state.tasks.get(pid); if (!par) return;
     var err = h('p', { class: 'err', id: 'st-err', hidden: true });
@@ -1421,7 +1789,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
       var delB = h('button', { class: 'btn danger', type: 'button' }, 'Apagar'), armed = false, tm;
       delB.addEventListener('click', function () {
         if (!armed) { armed = true; delB.textContent = 'Confirmar'; tm = setTimeout(function () { armed = false; delB.textContent = 'Apagar'; }, 4000); return; }
-        clearTimeout(tm); closeSheet(); delNode(n);
+        clearTimeout(tm); deleteTask(n);
       });
       acts.append(h('button', { class: 'btn', type: 'button', onclick: function () { closeSheet(); moveNode(n, -1); } }, '↑ Subir'),
         h('button', { class: 'btn', type: 'button', onclick: function () { closeSheet(); moveNode(n, 1); } }, '↓ Descer'), delB);
@@ -1787,14 +2155,20 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
 
   /* ---------- aparência ---------- */
   function getLook() {
-    var st = 'classic', sm = false;
-    try { st = localStorage.getItem('rumo.style') === 'glass' ? 'glass' : 'classic'; sm = localStorage.getItem('rumo.simple') === '1'; } catch (e) {}
+    var st = 'premium', sm = false;
+    try {
+      var saved = localStorage.getItem('rumo.style');
+      st = (saved === 'glass' || saved === 'minimal') ? 'minimal' : 'premium';
+      sm = localStorage.getItem('rumo.simple') === '1';
+    } catch (e) {}
     return { style: st, simple: sm };
   }
   function setLook(style, simple) {
     var d = document.documentElement;
+    style = style === 'minimal' || style === 'glass' ? 'minimal' : 'premium';
     try { localStorage.setItem('rumo.style', style); localStorage.setItem('rumo.simple', simple ? '1' : '0'); } catch (e) {}
-    if (style === 'glass') d.dataset.style = 'glass'; else delete d.dataset.style;
+    d.dataset.style = style === 'minimal' ? 'glass' : 'premium';
+    var tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = style === 'minimal' ? '#F4F7FC' : '#081426';
     if (simple) d.dataset.simple = '1'; else delete d.dataset.simple;
   }
   function noBlur() { return !(window.CSS && CSS.supports && (CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'))); }
@@ -1805,7 +2179,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
   function removeIdea(id) {
     state.ideas.delete(id);
     if (!sb || !session) return;
-    enqueue('t:' + id, function () { return sb.from('tasks').delete().eq('user_id', session.user.id).eq('id', id); });
+    enqueue({ k: 't:' + id, type: 'del', id: id });
   }
   function linkedMeta(i) { var m = i.after && state.tasks.get(i.after); return m && m.level === 'meta' ? m : null; }
   function isFree(i) { var m = linkedMeta(i); return !i.archived && ((!!m && !!m.done) || i.freed === true); }
@@ -1955,6 +2329,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
 
   /* ---------- novidades, sobre e convite ---------- */
   var CHANGELOG = [
+    { v: 'Beta 1.8', d: '19/12/2026', items: ['Visual novo, com dois estilos: Original/Premium (azul-marinho e dourado) e Minimalista (claro e azul). Troque em Mais > Aparência e perfil. Novo logotipo e nova tela de entrada.', 'Salvamento mais seguro: se a internet cair, suas alterações ficam guardadas no aparelho e seguem para a nuvem quando ela voltar. Um aviso no topo mostra quando algo está esperando.', 'Trocar de conta não mistura mais dados, e o app se atualiza quando você volta a ele.', 'Apagar uma meta ou tarefa que tem degraus agora pergunta o que fazer com eles.', 'Apagar a conta agora diz exatamente o que foi apagado.', 'Saiu o modo de teste sem cadastro.'] },
     { v: 'Beta 1.7.1', d: '18/12/2026', items: ['Experimentar sem conta: na tela de entrada, o botão abre o Rumo com exemplos, sem login. Nada fica salvo e dá para sair do teste a qualquer momento.'] },
     { v: 'Beta 1.7', d: '18/12/2026', items: ['Hoje: Rápidas mostra só o que você marcou para hoje. Tudo mostra tudo, nesta ordem: rápidas, adiadas e atrasadas, tarefas e metas.', 'Tarefas: sem o bloco de metas. Ficou o filtro por categoria e um botão para ver só as tarefas adiadas.', 'Metas mais simples: toque em + Nova meta, escreva o título e a anotação e acrescente degraus com o +. Arraste pelos pontinhos para mudar a ordem. O primeiro degrau aparece em Tarefas e, ao concluir, o próximo entra.', 'Botão Voltar do celular: o Rumo pergunta antes de sair. Dentro de Mais e das metas, o Voltar volta uma tela por vez.'] },
     { v: 'Beta 1.6', d: '18/12/2026', items: ['Metas com mapa de degraus: monte a meta em etapas e subetapas (Bíblia, Gênesis, Salmos 1-50…). Um degrau de cada vez: ao concluir, o próximo entra e a barra de progresso anda. Dá para subir, descer e acrescentar degraus a qualquer momento.', 'Hoje: escolha entre Rápidas e Tudo.', 'Tarefas: filtro só por categoria.', 'Notas: título separado da anotação, todas as pastas dentro de um menu só e "Usar esta nota" como submenu.', 'Paleta de cores maior e cor personalizada nas categorias.', 'Aviso do dia no celular, mesmo bloqueado, com horário que você escolhe (em Aparência e perfil > Avisos).', 'Temas leves em datas especiais, como o Natal. Dá para desligar em Aparência e perfil.'] },
@@ -1966,7 +2341,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     { v: 'Beta 1.1', d: '15/12/2026', items: ['Caixinha para marcar a tarefa e lápis para editar.', 'Aba Hoje.', 'Datas: planejada para e prazo final. Metas com data para concluir.', 'Menus de metas criados e apagados por você.'] },
     { v: 'Beta 1.0', d: '14/12/2026', items: ['Cadastro e login.', 'Tarefas, metas, semáforo de cores, resumo e feedback.'] }
   ];
-  var NEXT = ['Lembrete no horário de cada tarefa com o app fechado', 'Ajustes na Aparência', 'Aplicativo na Play Store'];
+  var NEXT = ['Boas-vindas, conquistas e relatórios novos', 'Lembrete no horário de cada tarefa com o app fechado', 'Aplicativo na Play Store'];
   function maybeNews() {
     if (demo) return;
     try {
@@ -2008,11 +2383,20 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
   }
   async function deleteAccount() {
     if (demo) { exitDemo(); return; }
-    var uid = session.user.id, r = await sb.rpc('delete_my_account'), msg = 'Conta apagada. Sentiremos sua falta.';
+    var uid = session.user.id, msg;
+    sync.dead = true; clearTimeout(sync.timer);                       // nada mais é gravado enquanto a conta é apagada
+    var r = await sb.rpc('delete_my_account');
     if (r.error) {
-      await sb.from('tasks').delete().eq('user_id', uid); await sb.from('settings').delete().eq('user_id', uid);
-      msg = 'Seus dados foram apagados. Para remover também o login, envie um feedback antes de sair da conta.';
+      // plano B: a função do servidor não existe. Apaga o que o app consegue apagar.
+      var a = await sb.from('tasks').delete().eq('user_id', uid), b = await sb.from('settings').delete().eq('user_id', uid);
+      await sb.from('push_subs').delete().eq('user_id', uid);
+      if (a.error || b.error) { sync.dead = false; toast('Não consegui apagar seus dados agora. Confira a internet e tente de novo. Nada foi apagado por completo.'); return; }
+      msg = 'Seus dados foram apagados. O login e os feedbacks ainda existem no servidor. Avise o responsável pelo Rumo para removê-los.';
+    } else {
+      msg = 'Conta apagada: login, tarefas, metas, notas, configurações, avisos e feedbacks foram removidos.';
     }
+    sync.q = new Map(); try { localStorage.removeItem(qKey(uid)); } catch (e) {}
+    try { var reg = await Promise.race([navigator.serviceWorker.ready, new Promise(function (res) { setTimeout(res, 1500); })]); var sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null; if (sub) await sub.unsubscribe(); } catch (e) {}
     try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {}
     toast(msg);
   }
@@ -2023,7 +2407,8 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
         h('li', { text: 'Guardamos seu e-mail, suas tarefas, metas, notas, configurações e os feedbacks que você envia.' }),
         h('li', { text: 'Tudo fica num banco de dados na nuvem, protegido por login. Cada pessoa só enxerga os próprios dados dentro do app.' }),
         h('li', { text: 'Quem mantém o app tem acesso técnico ao banco para dar suporte e corrigir problemas, e lê os feedbacks. Seus dados não são vendidos nem compartilhados com terceiros.' }),
-        h('li', { text: 'Você pode baixar tudo e apagar sua conta quando quiser, aqui mesmo.' })),
+        h('li', { text: 'Se a internet cair, as alterações ainda não enviadas ficam guardadas neste aparelho até a conexão voltar.' }),
+        h('li', { text: 'Você pode baixar tudo e apagar sua conta quando quiser, aqui mesmo. O arquivo baixado contém seu e-mail, tarefas, metas, notas e configurações.' })),
       h('p', { class: 'hint', text: 'Esta é a versão de teste. O texto completo da política será publicado no lançamento oficial.' })));
     root.append(h('section', { class: 'panel' }, h('h2', { text: 'Exportar meus dados' }),
       h('p', { class: 'hint', text: 'Baixa um arquivo com todas as suas tarefas, metas, notas e configurações.' }),
@@ -2057,7 +2442,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     });
     root.append(h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: shareApp }, 'Convidar amigos')));
     var hasEx = Array.from(state.tasks.values()).some(function (t) { return t.example; });
-    var acts = h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', onclick: function () { if (demo) exitDemo(); else sb.auth.signOut(); } }, demo ? 'Sair do teste' : 'Sair'));
+    var acts = h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', onclick: function () { if (demo) exitDemo(); else safeSignOut(); } }, demo ? 'Sair do teste' : 'Sair'));
     if (hasEx) acts.append(h('button', { class: 'btn danger', type: 'button', onclick: clearExamples }, 'Apagar tarefas de exemplo'));
     root.append(h('section', { class: 'panel' }, h('h2', { text: 'Conta' }),
       h('p', { class: 'hint', text: demo ? 'Modo de teste, sem conta. Nada fica salvo. Rumo ' + APP_VERSION + '.' : 'Entrou como ' + (session ? session.user.email : '') + '. Suas tarefas ficam guardadas na sua conta e aparecem em qualquer aparelho em que você entrar. Rumo ' + APP_VERSION + '.' }), acts));
@@ -2100,16 +2485,16 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
       h('div', { class: 'field' }, h('label', { class: 'lab', for: 'nick', text: 'Seu nome ou apelido' }), nick),
       h('div', { class: 'actions' }, h('button', { class: 'btn primary', type: 'button', onclick: saveNick }, 'Salvar'))));
     var seg = h('div', { class: 'chips', role: 'group', 'aria-label': 'Estilo' });
-    [['classic', 'Atual'], ['glass', 'Vidro']].forEach(function (p) {
-      seg.append(h('button', { class: 'chip', type: 'button', 'aria-pressed': look.style === p[0] ? 'true' : 'false', onclick: function () { setLook(p[0], getLook().simple); render(); } }, p[1]));
+    [['premium', 'Original / Premium'], ['minimal', 'Minimalista']].forEach(function (p) {
+      seg.append(h('button', { class: 'chip look-chip', type: 'button', 'aria-pressed': look.style === p[0] ? 'true' : 'false', onclick: function () { setLook(p[0], getLook().simple); render(); } }, p[1]));
     });
     var simple = h('input', { id: 'simple', type: 'checkbox', checked: look.simple, onchange: function (e) { setLook(getLook().style, e.target.checked); render(); } });
     var seasOn = true; try { seasOn = localStorage.getItem('rumo.seasons') !== 'off'; } catch (e) {}
     var seas = h('input', { id: 'seasons', type: 'checkbox', checked: seasOn, onchange: function (e) { try { localStorage.setItem('rumo.seasons', e.target.checked ? 'on' : 'off'); } catch (x) {} render(); } });
-    root.append(h('section', { class: 'panel' }, h('h2', { text: 'Estilo' }), seg,
-      h('label', { class: 'check-line', for: 'simple' }, simple, h('span', null, 'Modo simples', h('br'), h('small', { class: 'hint', text: 'Desliga o desfoque do vidro. Mais leve em celulares fracos.' }))),
+    root.append(h('section', { class: 'panel look-panel' }, h('h2', { text: 'Escolha seu estilo visual' }), h('p', { class: 'hint', text: 'Você pode trocar quando quiser. As funções do Rumo continuam iguais nos dois estilos.' }), seg,
+      h('label', { class: 'check-line', for: 'simple' }, simple, h('span', null, 'Reduzir efeitos visuais', h('br'), h('small', { class: 'hint', text: 'Desliga efeitos decorativos para priorizar desempenho e economia de bateria.' }))),
       h('label', { class: 'check-line', for: 'seasons' }, seas, h('span', null, 'Temas de datas especiais', h('br'), h('small', { class: 'hint', text: 'Um desenho leve no topo em datas como Natal e Ano Novo.' }))),
-      h('p', { class: 'hint', text: 'O claro e o escuro seguem o seu celular. A escolha vale só neste aparelho.' })));
+      h('p', { class: 'hint', text: 'Sua escolha fica salva neste aparelho. O tema acompanha as preferências de aparência do sistema.' })));
     var colors = h('section', { class: 'panel' }, h('h2', { text: 'Cores das categorias e menus' }),
       h('p', { class: 'hint', text: 'A cor aparece na etiqueta de cada tarefa. O semáforo (verde, amarelo e vermelho) continua sendo o sinal de atraso.' }));
     var names = cats().concat((S.areas || []).filter(function (a) { return cats().indexOf(a) < 0; }));
@@ -2289,7 +2674,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     root.append(latePanel());
     root.append(ppPanel());
 
-    var kept = Array.from(state.tasks.values()).filter(function (t) { return t.done && !rec(t); }).sort(function (a, b) { return doneStamp(b) - doneStamp(a); });
+    var kept = Array.from(state.tasks.values()).filter(function (t) { return t.done && !rec(t) && !(rootMeta(t) && !rootMeta(t).done) && !kidsOf(t.id).length; }).sort(function (a, b) { return doneStamp(b) - doneStamp(a); });
     var rows = [], lastM = '';
     kept.forEach(function (t) {
       var d = new Date(doneStamp(t)), mk = MONTHS[d.getMonth()] + ' de ' + d.getFullYear();
@@ -2426,7 +2811,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     if (keep > 0) {
       var lim = Date.now() - keep * DAY;
       Array.from(state.tasks.values()).forEach(function (t) {
-        if (t.done && !rec(t) && t.doneAt && t.doneAt < lim && !(rootMeta(t) && !rootMeta(t).done)) {
+        if (t.done && !rec(t) && t.doneAt && t.doneAt < lim && !(rootMeta(t) && !rootMeta(t).done) && !kidsOf(t.id).length) {
           state.ideas.forEach(function (i) { if (i.after === t.id && !i.freed) { i.freed = true; persistTask(i); } });
           removeTask(t.id); removed++;
         }
@@ -2503,7 +2888,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
     var armed = false, armTimer;
     delBtn.addEventListener('click', function () {
       if (!armed) { armed = true; delBtn.textContent = 'Confirmar exclusão'; armTimer = setTimeout(function () { armed = false; delBtn.textContent = 'Excluir'; }, 4000); return; }
-      clearTimeout(armTimer); removeTask(t.id); closeSheet(); render(); toast('Tarefa excluída.');
+      clearTimeout(armTimer); deleteTask(t);
     });
     body.push(h('div', { class: 'actions' }, main, (t.done || s === 'rest' || t.level === 'meta') ? null : h('button', { class: 'btn', type: 'button', onclick: function () { openPostpone(t); } }, 'Adiar'), h('button', { class: 'btn', type: 'button', onclick: function () { openForm(t); } }, 'Editar'), delBtn));
     sheet.replaceChildren.apply(sheet, body);
@@ -2600,7 +2985,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
       var armed = false, armTimer;
       delBtn.addEventListener('click', function () {
         if (!armed) { armed = true; delBtn.textContent = 'Confirmar exclusão'; armTimer = setTimeout(function () { armed = false; delBtn.textContent = 'Excluir'; }, 4000); return; }
-        clearTimeout(armTimer); removeTask(t.id); closeSheet(); render(); toast('Tarefa excluída.');
+        clearTimeout(armTimer); deleteTask(t);
       });
     }
     var form = h('form', { class: 'sheet', style: 'padding:0;max-height:none;overflow:visible;border-radius:0;gap:14px;background:none;border:0;box-shadow:none', novalidate: true },
@@ -2652,6 +3037,7 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
 
   /* ---------- eventos gerais ---------- */
   if (noBlur()) document.documentElement.dataset.simple = '1';
+  (function () { var lm = document.querySelector('.top .logo-mark'); if (lm) lm.innerHTML = logoSvg('h'); })();
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; if (state.tab === 'more' && state.sub === 'install') render(); });
   window.addEventListener('appinstalled', function () { deferredInstall = null; try { localStorage.setItem('rumo.installHint', '1'); } catch (e) {} render(); });
   $('btnNew').addEventListener('click', function () {
@@ -2663,7 +3049,13 @@ ol.steps-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: 
   });
   $('scrim').addEventListener('click', function (e) { if (e.target === $('scrim')) closeSheet(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('scrim').hidden) closeSheet(); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { render(); checkAlerts(); remindDue(); } });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    render(); checkAlerts(); remindDue(); flushSoon(0);
+    if (hiddenAt && Date.now() - hiddenAt > 45000) refreshFromServer();
+  });
+  window.addEventListener('online', function () { sync.retryMs = 0; flushSoon(0); });
+  $('sync').addEventListener('click', function () { sync.retryMs = 0; flushSoon(0); });
 
   /* ---------- botão Voltar do celular ---------- */
   var guard = { armed: false, leaving: false, box: null };
